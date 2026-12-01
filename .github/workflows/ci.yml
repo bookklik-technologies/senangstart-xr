@@ -29,7 +29,9 @@ jobs:
           path: dist/
           retention-days: 7
   browser:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.56's
+    # `install --with-deps` does not support. Bump together with Playwright.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
