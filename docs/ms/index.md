@@ -13,6 +13,9 @@ hero:
       text: Bermula
       link: /ms/guide/getting-started
     - theme: alt
+      text: Cuba Ruang Eksperimen
+      link: /ms/playground
+    - theme: alt
       text: Lihat di GitHub
       link: https://github.com/bookklik-technologies/senangstart-xr
 

@@ -1,6 +1,7 @@
 import { h } from 'vue'
 import { withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
+import XrPlayground from './XrPlayground.vue'
 import './custom.css'
 
 /**
@@ -32,5 +33,6 @@ export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
     app.component('DemoWidget', DemoWidget)
+    app.component('XrPlayground', XrPlayground)
   }
 }

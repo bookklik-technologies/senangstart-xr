@@ -3,6 +3,24 @@
 All notable changes to SenangStart XR are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## 2.2.1
+
+Backward compatible: existing scenes keep working unchanged.
+
+### Fixed
+
+- **Flex-container panels are no longer painted over by scene geometry.**
+  Solid panels (`opacity="1"`) rendered first without writing depth, so a
+  floor, wall or model behind a panel drew over it and its widgets appeared
+  to overflow a cut-off panel. Solid panels now write depth; see-through
+  (`opacity` < 1) and hidden (`opacity="0"`) panels are unchanged.
+
+### Docs
+
+- New **Playground** page (English and Malay): six editable SenangStart XR
+  examples with a live preview, powered by
+  [SenangWebs One](https://github.com/a-hakim/senangwebs-one).
+
 ## 2.2.0
 
 Backward compatible: existing scenes keep working unchanged.

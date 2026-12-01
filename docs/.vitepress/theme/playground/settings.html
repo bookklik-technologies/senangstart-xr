@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Settings panel</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- In your own project: https://unpkg.com/@bookklik/senangstart-xr/dist/senangstart-xr.min.js -->
+  <script src="senangstart-xr.min.js"></script>
+</head>
+<body>
+  <a-scene background="color: #0F172A" vr-mode-ui="enabled: false">
+    <a-entity camera position="0 1.6 0" look-controls="enabled: false"></a-entity>
+    <a-entity cursor="rayOrigin: mouse" raycaster="objects: [sxr-interactable]"></a-entity>
+
+    <!-- a light card: child widgets inherit font-color from the container -->
+    <a-sxr-flex-container id="settings" flex-direction="column" justify-content="center"
+                          align-items="flexStart" item-padding="0.06"
+                          width="2.8" height="3.1" opacity="1"
+                          panel-color="#F1F5F9" panel-rounded="0.12"
+                          font-color="#161618" position="0 1.6 -3">
+      <a-sxr-label value="Settings" font-size="0.16" width="2.4" height="0.36"
+                   font-color="#161618" background-color="#F1F5F9" margin="0 0 0 0.2"></a-sxr-label>
+      <a-sxr-toggle value="Wi-Fi" width="2.4" height="0.36" margin="0 0 0 0.2"></a-sxr-toggle>
+      <a-sxr-toggle value="Bluetooth" width="2.4" height="0.36" margin="0 0 0 0.2"></a-sxr-toggle>
+      <a-sxr-checkbox value="Notifications" width="2.4" height="0.34" margin="0 0 0 0.2"></a-sxr-checkbox>
+      <a-sxr-radio group="quality" value="Low quality" checked="true"
+                   width="2.4" height="0.34" handle-color="#202127" margin="0 0 0 0.2"></a-sxr-radio>
+      <a-sxr-radio group="quality" value="High quality"
+                   width="2.4" height="0.34" handle-color="#202127" margin="0 0 0 0.2"></a-sxr-radio>
+      <a-sxr-label id="status" value="Change a setting" font-size="0.11" width="2.4" height="0.3"
+                   font-color="#475569" background-color="#F1F5F9" margin="0 0 0 0.2"></a-sxr-label>
+    </a-sxr-flex-container>
+  </a-scene>
+
+  <script>
+    const status = document.querySelector('#status')
+
+    // every widget reports user changes through a bubbling `change` event,
+    // so one listener on the container handles the whole panel
+    document.querySelector('#settings').addEventListener('change', (event) => {
+      const detail = event.detail
+      const text = detail.group
+        ? detail.group + ': ' + detail.value
+        : detail.value + ': ' + (detail.checked ? 'on' : 'off')
+      status.setAttribute('value', text)
+      console.log('change', detail)
+    })
+  </script>
+</body>
+</html>

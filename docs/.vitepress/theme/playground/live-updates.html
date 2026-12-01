@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Live updates and timer</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- In your own project: https://unpkg.com/@bookklik/senangstart-xr/dist/senangstart-xr.min.js -->
+  <script src="senangstart-xr.min.js"></script>
+</head>
+<body>
+  <a-scene background="color: #161618" vr-mode-ui="enabled: false">
+    <a-entity camera position="0 1.6 0" look-controls="enabled: false"></a-entity>
+    <a-entity cursor="rayOrigin: mouse" raycaster="objects: [sxr-interactable]"></a-entity>
+
+    <a-sxr-flex-container flex-direction="column" justify-content="center"
+                          align-items="center" item-padding="0.14"
+                          width="3" height="3.2" opacity="1"
+                          panel-color="#202127" panel-rounded="0.12"
+                          position="0 1.6 -3">
+      <a-sxr-label id="title" value="Quiz time" font-size="0.18" width="2.6" height="0.4"
+                   background-color="#202127"></a-sxr-label>
+      <a-sxr-circle-timer id="timer" width="1.1" height="1.1" count-down="10"
+                          callback="timeUp"></a-sxr-circle-timer>
+      <a-sxr-button width="2.2" height="0.45" radius="0.12"
+                    value="Restart (10 s)" onclick="restart"></a-sxr-button>
+      <a-sxr-button width="2.2" height="0.45" radius="0.12"
+                    value="Next accent colour" onclick="nextTheme"></a-sxr-button>
+    </a-sxr-flex-container>
+  </a-scene>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector)
+    const accents = ['#2563EB', '#16A34A', '#DB2777', '#EA580C']
+    let accent = 0
+
+    // `callback` names a global function fired when the countdown expires
+    function timeUp() {
+      $('#title').setAttribute('value', 'Time is up!')
+    }
+
+    // changing count-down restarts the timer
+    function restart() {
+      $('#title').setAttribute('value', 'Quiz time')
+      $('#timer').setAttribute('count-down', 0)
+      setTimeout(() => $('#timer').setAttribute('count-down', 10), 50)
+    }
+
+    // every attribute can change after init: colours and text rebuild in place
+    function nextTheme() {
+      accent = (accent + 1) % accents.length
+      const color = accents[accent]
+      $('#timer').setAttribute('active-color', color)
+      document.querySelectorAll('a-sxr-button').forEach((button) => {
+        button.setAttribute('active-color', color)
+        button.setAttribute('hover-color', color)
+      })
+      console.log('accent is now', color)
+    }
+  </script>
+</body>
+</html>

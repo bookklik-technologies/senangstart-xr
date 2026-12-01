@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sliders and meters</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- In your own project: https://unpkg.com/@bookklik/senangstart-xr/dist/senangstart-xr.min.js -->
+  <script src="senangstart-xr.min.js"></script>
+</head>
+<body>
+  <a-scene background="color: #161618" vr-mode-ui="enabled: false">
+    <a-entity camera position="0 1.6 0" look-controls="enabled: false"></a-entity>
+    <a-entity cursor="rayOrigin: mouse" raycaster="objects: [sxr-interactable]"></a-entity>
+
+    <a-sxr-flex-container flex-direction="column" justify-content="center"
+                          align-items="center" item-padding="0.14"
+                          width="3" height="3.2" opacity="1"
+                          panel-color="#202127" panel-rounded="0.12"
+                          position="0 1.6 -3">
+      <a-sxr-label id="readout" value="Volume: 40" font-size="0.15" width="2.6" height="0.35"
+                   background-color="#202127"></a-sxr-label>
+      <!-- drag the handle, click the track, or focus it and use the arrow keys -->
+      <a-sxr-slider id="volume" width="2.6" height="0.45"
+                    min="0" max="100" step="1" percent="0.4"></a-sxr-slider>
+      <a-sxr-progress-bar id="bar" width="2.6" height="0.18" percent="0.4"></a-sxr-progress-bar>
+      <a-sxr-circle-loader id="loader" width="1" height="1" loaded="0.4"></a-sxr-circle-loader>
+    </a-sxr-flex-container>
+  </a-scene>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector)
+
+    // `input` fires continuously while dragging, `change` once on release
+    $('#volume').addEventListener('input', (event) => {
+      const { percent, value } = event.detail
+      $('#readout').setAttribute('value', 'Volume: ' + value)
+      $('#bar').setAttribute('percent', percent)
+      $('#loader').setAttribute('loaded', percent)
+    })
+
+    $('#volume').addEventListener('change', (event) => {
+      console.log('committed', event.detail.value, 'via', event.detail.source)
+    })
+  </script>
+</body>
+</html>

@@ -52,3 +52,40 @@
   background: #161618;
 }
 .demo-widget iframe { display: block; width: 100%; border: 0; background: #161618; }
+
+/* Playground page (docs/playground.md, SenangWebs One editor). */
+.playground-page { max-width: 1440px; margin: 0 auto; padding: 32px 24px 48px; }
+.playground-page h1 { font-size: 32px; font-weight: 600; line-height: 1.25; margin: 0 0 8px; }
+.playground-page .lead { color: var(--vp-c-text-2); margin: 0 0 20px; max-width: 760px; }
+.playground-page .lead a { color: var(--vp-c-brand-1); text-decoration: underline; }
+.playground-page .lead code { font-size: 0.875em; }
+.xr-playground-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.xr-playground-tab {
+  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); font-size: 14px; font-weight: 500;
+  transition: border-color .2s, color .2s, background-color .2s;
+}
+.xr-playground-tab:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.xr-playground-tab.active { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); color: #fff; }
+.xr-playground-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.xr-playground-bar p { margin: 0; color: var(--vp-c-text-2); font-size: 14px; }
+.xr-playground-reset {
+  flex-shrink: 0; padding: 4px 12px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--vp-c-divider); color: var(--vp-c-text-1);
+}
+.xr-playground-reset:hover:not(:disabled) { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.xr-playground-reset:disabled { opacity: .5; cursor: not-allowed; }
+.xr-playground-editor {
+  position: relative; height: max(560px, calc(100vh - var(--vp-nav-height) - 220px));
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--vp-c-divider); background: #09090b;
+}
+.xr-playground-host { height: 100%; }
+.xr-playground-state {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; color: #a3a3a3; font-size: 14px; background: #09090b;
+}
+@media (max-width: 960px) {
+  .playground-page { padding: 24px 16px 32px; }
+  .xr-playground-bar { flex-wrap: wrap; }
+  .xr-playground-editor { height: 760px; }
+}

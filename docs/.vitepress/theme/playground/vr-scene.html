@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VR-ready scene</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- In your own project: https://unpkg.com/@bookklik/senangstart-xr/dist/senangstart-xr.min.js -->
+  <script src="senangstart-xr.min.js"></script>
+</head>
+<body>
+  <!-- Drag to look around. Gaze at a button for 1.5 s to fuse-click it,
+       or point VR controller lasers at it in a headset. -->
+  <a-scene background="color: #0B1120" fog="type: linear; color: #0B1120; near: 6; far: 18">
+    <a-entity id="rig">
+      <a-camera position="0 1.6 0" wasd-controls="enabled: false">
+        <a-sxr-cursor fuse="true" fuse-timeout="1500" design="ring"></a-sxr-cursor>
+      </a-camera>
+      <a-entity laser-controls="hand: left" raycaster="objects: [sxr-interactable]"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: [sxr-interactable]"></a-entity>
+    </a-entity>
+
+    <a-plane rotation="-90 0 0" width="30" height="30" color="#1E293B"></a-plane>
+    <a-box id="crate" position="1.3 1.1 -3.5" color="#2563EB"
+           animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear"></a-box>
+
+    <!-- a menu floating at eye height -->
+    <a-sxr-flex-container flex-direction="column" justify-content="center"
+                          align-items="center" item-padding="0.1"
+                          width="2" height="2" opacity="1"
+                          panel-color="#202127" panel-rounded="0.12"
+                          position="-0.9 1.6 -3">
+      <a-sxr-label value="Crate colour" font-size="0.14" width="1.7" height="0.32"
+                   background-color="#202127"></a-sxr-label>
+      <a-sxr-button width="1.6" height="0.38" radius="0.1" value="Blue" onclick="paint"></a-sxr-button>
+      <a-sxr-button width="1.6" height="0.38" radius="0.1" value="Green" onclick="paint"></a-sxr-button>
+      <a-sxr-button width="1.6" height="0.38" radius="0.1" value="Pink" onclick="paint"></a-sxr-button>
+    </a-sxr-flex-container>
+  </a-scene>
+
+  <script>
+    const colors = { Blue: '#2563EB', Green: '#16A34A', Pink: '#DB2777' }
+
+    function paint(event) {
+      const name = (event.currentTarget || event.target).getAttribute('value')
+      document.querySelector('#crate').setAttribute('color', colors[name])
+      console.log('crate painted', name)
+    }
+  </script>
+</body>
+</html>

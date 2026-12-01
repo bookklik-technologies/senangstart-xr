@@ -169,6 +169,17 @@ describe('flex-container layout', () => {
     expect(layout).not.toHaveBeenCalled();
   });
 
+  test('solid panels write depth; see-through and hidden panels do not', () => {
+    const panelFor = (opacity) => {
+      const {el} = initFlex(flexData({opacity}), []);
+      return el.attributes.rounded;
+    };
+    // a solid panel must occlude scene geometry drawn after it (it renders first)
+    expect(panelFor(1).depthWrite).toBe(true);
+    expect(panelFor(0.7).depthWrite).toBe(false);
+    expect(panelFor(0).depthWrite).toBe(false);
+  });
+
   test('remove() clears the panel background', () => {
     const data = flexData();
     data.isTopContainer = true;

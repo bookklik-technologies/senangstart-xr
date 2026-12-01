@@ -13,6 +13,9 @@ hero:
       text: Get Started
       link: /guide/getting-started
     - theme: alt
+      text: Try the Playground
+      link: /playground
+    - theme: alt
       text: View on GitHub
       link: https://github.com/bookklik-technologies/senangstart-xr
 

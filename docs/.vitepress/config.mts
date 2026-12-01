@@ -28,6 +28,7 @@ const msLabels: Record<string, string> = {
   "Guide": "Panduan",
   "Components": "Komponen",
   "Advanced": "Lanjutan",
+  "Playground": "Ruang Eksperimen",
   "Resources": "Sumber",
   "Showcase Example": "Contoh Pameran",
   "Changelog": "Log Perubahan",
@@ -86,6 +87,7 @@ function localeTheme(malay: boolean) {
       route('Components', '/components/', '/components/'),
       route('API', '/api/sxr-namespace', '/api/'),
       route('Advanced', '/advanced/live-updates', '/advanced/'),
+      route('Playground', '/playground', '/playground'),
       { text: label('Resources'), items: [
         link('Showcase Example', github + '/blob/main/examples/index.html'),
         link('npm', 'https://www.npmjs.com/package/@bookklik/senangstart-xr'),

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Media toolbar</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- In your own project: https://unpkg.com/@bookklik/senangstart-xr/dist/senangstart-xr.min.js -->
+  <script src="senangstart-xr.min.js"></script>
+</head>
+<body>
+  <a-scene background="color: #161618" vr-mode-ui="enabled: false">
+    <a-entity camera position="0 1.6 0" look-controls="enabled: false"></a-entity>
+    <a-entity cursor="rayOrigin: mouse" raycaster="objects: [sxr-interactable]"></a-entity>
+
+    <a-sxr-flex-container flex-direction="column" justify-content="center"
+                          align-items="center" item-padding="0.12"
+                          width="3.6" height="2.2" opacity="1"
+                          panel-color="#202127" panel-rounded="0.15"
+                          position="0 1.6 -3">
+      <a-sxr-label id="track" value="Track 1 of 5 - paused" font-size="0.14"
+                   width="3.2" height="0.35" background-color="#202127"></a-sxr-label>
+
+      <!-- a nested row of icon buttons; each one has a keyboard shortcut -->
+      <a-sxr-flex-container flex-direction="row" justify-content="center"
+                            align-items="center" item-padding="0.1"
+                            width="3.2" height="0.6" opacity="0">
+        <a-sxr-icon-button width="0.55" height="0.55" icon="chevron-double-left"
+                           onclick="previousTrack" key="ArrowLeft"></a-sxr-icon-button>
+        <a-sxr-icon-button id="play" width="0.55" height="0.55" icon="play"
+                           icon-active="pause" toggle="true" key="p"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.55" height="0.55" icon="chevron-double-right"
+                           onclick="nextTrack" key="ArrowRight"></a-sxr-icon-button>
+      </a-sxr-flex-container>
+
+      <a-sxr-icon-label-button width="2.4" height="0.45" icon="heart" icon-active="check"
+                               value="Add to favourites" font-size="0.15"
+                               toggle="true"></a-sxr-icon-label-button>
+    </a-sxr-flex-container>
+  </a-scene>
+
+  <script>
+    let track = 1
+    let playing = false
+    const render = () => document.querySelector('#track')
+      .setAttribute('value', 'Track ' + track + ' of 5 - ' + (playing ? 'playing' : 'paused'))
+
+    function previousTrack() { track = track === 1 ? 5 : track - 1; render() }
+    function nextTrack() { track = track === 5 ? 1 : track + 1; render() }
+
+    // toggle buttons emit `change` with { toggleState }
+    document.querySelector('#play').addEventListener('change', (event) => {
+      playing = event.detail.toggleState
+      render()
+    })
+  </script>
+</body>
+</html>

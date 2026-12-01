@@ -247,7 +247,9 @@ AFRAME.registerComponent('sxr-flex-container', {
                 opacity: this.data.opacity,
                 color: this.data.panelColor,
                 radius: this.data.panelRounded,
-                depthWrite: false,
+                // solid panels write depth so scene geometry behind them
+                // cannot paint over them; see-through panels must not
+                depthWrite: this.data.opacity >= 1,
                 polygonOffset: true,
                 polygonOffsetFactor: 1,
                 renderOrder: -100
@@ -439,7 +441,9 @@ AFRAME.registerComponent('sxr-flex-container', {
                 opacity: this.data.opacity,
                 color: this.data.panelColor,
                 radius: this.data.panelRounded,
-                depthWrite: false,
+                // solid panels write depth so scene geometry behind them
+                // cannot paint over them; see-through panels must not
+                depthWrite: this.data.opacity >= 1,
                 polygonOffset: true,
                 polygonOffsetFactor: 2,
                 renderOrder: -100

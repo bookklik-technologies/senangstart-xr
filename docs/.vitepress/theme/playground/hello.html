@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hello XR</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- In your own project: https://unpkg.com/@bookklik/senangstart-xr/dist/senangstart-xr.min.js -->
+  <script src="senangstart-xr.min.js"></script>
+</head>
+<body>
+  <a-scene background="color: #161618" vr-mode-ui="enabled: false">
+    <!-- the mouse acts as a pointer for every SenangStart XR widget -->
+    <a-entity camera position="0 1.6 0" look-controls="enabled: false"></a-entity>
+    <a-entity cursor="rayOrigin: mouse" raycaster="objects: [sxr-interactable]"></a-entity>
+
+    <a-sxr-flex-container flex-direction="column" justify-content="center"
+                          align-items="center" item-padding="0.15"
+                          width="3" height="2" opacity="1"
+                          panel-color="#202127" panel-rounded="0.15"
+                          position="0 1.6 -3">
+      <a-sxr-label id="greeting" value="Hello XR!" width="2.6" height="0.5"
+                   font-size="0.22" background-color="#202127"></a-sxr-label>
+      <a-sxr-button width="2" height="0.55" radius="0.12" value="Click me"
+                    onclick="sayHello"></a-sxr-button>
+    </a-sxr-flex-container>
+  </a-scene>
+
+  <script>
+    let clicks = 0
+
+    // `onclick` names a global function that runs on activation
+    function sayHello() {
+      clicks += 1
+      document.querySelector('#greeting')
+        .setAttribute('value', 'Clicked ' + clicks + (clicks === 1 ? ' time' : ' times'))
+      console.log('button clicked', clicks)
+    }
+  </script>
+</body>
+</html>
