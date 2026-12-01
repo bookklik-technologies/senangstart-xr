@@ -6,6 +6,14 @@ Memuatkan berkas mencipta ruang nama global `window.SXR` dengan token reka bentu
 Entiti yang dicipta oleh `createTextEntity` dan `createIconEntity` mendedahkan medan bergaris bawah (`_sxrTextState`, `_sxrIconState`, `_sxrDisposed`, …). Ini ialah butiran pelaksanaan, bukan API stabil — bacanya hanya apabila fungsi terdokumen di bawah tidak mencukupi.
 :::
 
+## Pustaka {#library}
+
+### `SXR.version` {#sxr-version}
+
+Versi pustaka yang dimuatkan, cth. `'2.2.0'`. Jika berkas dimuatkan dua kali
+(contohnya tag CDN serta import pembundel), salinan kedua dilangkau dengan
+amaran konsol dan tidak merosakkan pendaftaran komponen A-Frame.
+
 ## Warna {#colors}
 
 ### `SXR.colors` {#sxr-colors}
@@ -183,6 +191,17 @@ Oleh sebab pencarian berlaku pada setiap peristiwa, anda boleh mentakrifkan semu
 ```js
 SXR.keyboard.isEditableTarget(document.activeElement)  // gate your own shortcuts
 ```
+
+## Pembantu keadaan widget {#widget-state-helpers}
+
+| Fungsi | Tujuan |
+| --- | --- |
+| `SXR.isDisabled(component)` | `true` apabila data komponen mempunyai `disabled: true` atau `active: false` lama |
+| `SXR.applyDisabledVisuals(el, disabled)` | Memalapkan (atau memulihkan dengan tepat) bahan mesh di bawah `el` dan menetapkan `aria-disabled` |
+| `SXR.syncDisabledVisuals(component)` | Menggunakan keadaan lumpuh komponen dan mengulanginya sementara mesh anak dimuatkan |
+| `SXR.resolveRangeValue(percent, min, max, step)` | Memetakan kedudukan 0–1 kepada `{ percent, value }` dalam `[min, max]`, dijajarkan kepada `step` |
+| `SXR.getCursorPlanePoint(cursorEl, el, target?)` | Titik sinar kursor bersilang dengan satah `el` (asas seretan peluncur) |
+| `SXR.findComponentElements(root, name)` | Semua elemen di bawah `root` dengan komponen tersebut dimulakan; berfungsi untuk primitif |
 
 ## Identiti dan pelupusan {#identity-and-disposal}
 

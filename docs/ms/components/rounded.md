@@ -6,6 +6,12 @@ Komponen `rounded` (primitif `a-rounded`) membina panel segi empat berbucu bulat
 Primitif komponen ini ialah `a-rounded` — tanpa awalan `sxr-`.
 :::
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi panel bulat" src="/demo/preview.html?c=rounded" height="400" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya.
+
 ## Sifat {#properties}
 
 | Sifat | Penerangan | Nilai Lalai |

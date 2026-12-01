@@ -26,9 +26,43 @@ document.querySelector('a-sxr-button')
 | Peristiwa | Butiran | Dikeluarkan oleh |
 | --- | --- | --- |
 | `click` | Peristiwa DOM/A-Frame asal | Semua widget interaktif |
+| `change` | `{ checked, value }` | `a-sxr-toggle` / `a-sxr-checkbox` apabila pengguna menukarnya |
+| `change` | `{ checked: true, value, group }` | `a-sxr-radio` apabila pengguna memilihnya |
+| `change` | `{ toggleState }` | Butang dengan `toggle="true"` |
+| `input` | `{ percent, value, source }` pada setiap perubahan, termasuk semasa menyeret | `a-sxr-slider`, `a-sxr-vertical-slider` |
+| `change` | `{ percent, value, source }` apabila disahkan (klik, kekunci, lepas seretan) | `a-sxr-slider`, `a-sxr-vertical-slider` |
 | `input` | `{ value }` semasa nilai berubah | `a-sxr-input` (penyuntingan asli) |
 | `change` | `{ value }` apabila disahkan | `a-sxr-input` (penyuntingan asli) |
 | `hovergui` / `leavegui` | Kursor masuk/keluar | `a-sxr-cursor` |
+
+`change` dan `input` hanya dikeluarkan untuk interaksi **pengguna**. Menetapkan
+sifat melalui kod (`el.setAttribute('checked', true)`) mengemas kini widget
+secara senyap, seperti kawalan borang HTML asli. `source` peluncur ialah
+`'pointer'` atau `'keyboard'`.
+
+```js
+document.querySelector('#volume').addEventListener('change', (event) => {
+  console.log('kelantangan kini', event.detail.value)
+})
+```
+
+## Melumpuhkan widget {#disabling-widgets}
+
+Setiap widget interaktif menerima `disabled="true"`. Widget yang dilumpuhkan
+mengabaikan input penuding, papan kekunci, pintasan dan seretan, melangkau
+animasi hover, dipaparkan malap, dan menetapkan `aria-disabled="true"`.
+Mengaktifkannya semula memulihkan rupa asal dengan tepat.
+
+```html
+<a-sxr-button value="Hantar" disabled="true"></a-sxr-button>
+```
+
+```js
+button.setAttribute('disabled', false)
+```
+
+Suis dan radio juga mengekalkan suis asal `active="false"`; salah satu daripadanya
+melumpuhkan widget.
 
 ### Tandatangan panggil balik {#callback-signatures}
 

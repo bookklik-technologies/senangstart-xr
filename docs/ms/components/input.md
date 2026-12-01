@@ -2,6 +2,14 @@
 
 Medan input teks. Secara lalai medan dipaparkan melalui kanvas dan dikemas kini melalui atur cara; penyuntingan asli pilihan membolehkan penggunaan papan kekunci sebenar dengan sokongan tampalan dan IME.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi input" src="/demo/preview.html?c=input" height="380" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya. Klik, seret, atau
+<kbd>Tab</kbd> ke widget dan gunakan papan kekunci — bar di bawah adegan
+memaparkan peristiwa yang dikeluarkan.
+
 ### Komponen a-sxr-input {#a-sxr-input-component}
 #### Sifat {#properties}
 
@@ -12,6 +20,7 @@ Medan input teks. Secara lalai medan dipaparkan melalui kanvas dan dikemas kini 
 | value              | Nilai teks input |                |
 | native-editing     | Pilihan: pengaktifan memfokuskan medan teks asli yang disegerakkan; mengeluarkan `input` pada perubahan dan `change` apabila disahkan | false |
 | key                | Kekunci pintasan teks yang mengaktifkan widget (cth. 'e') |            |
+| disabled           | Melumpuhkan widget: mengabaikan input, memalapkannya dan menetapkan aria-disabled | false |
 | key-code           | Kekunci pintasan angka lama (cth. 32 untuk Space) | -1            |
 | font-size          | Saiz fon input | 0.2            |
 | font-family        | Keluarga fon input | Outfit-Regular.ttf |

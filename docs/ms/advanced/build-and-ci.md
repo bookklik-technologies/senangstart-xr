@@ -44,8 +44,9 @@ webpack-dev-server menyediakan folder `examples/` di `http://localhost:8080`, de
 | Skrip | Perkara yang disemak |
 | --- | --- |
 | `npm run check:build` | Salinan berkas, peta sumber dan fon dalam `dist/` dan `examples/js/` disegerakkan (perbandingan hash) |
-| `npm run check:package` | `npm pack` diikuti pemasangan pengguna yang ketat dengan `aframe@1.8.0`; kegagalan pemasangan menggagalkan semakan |
+| `npm run check:package` | `npm pack` diikuti pemasangan pengguna yang ketat dengan `aframe@1.8.0` (atau `SXR_AFRAME=<versi>`); kegagalan pemasangan menggagalkan semakan |
 | `npm run check:browser` | Pelaksana integrasi Playwright untuk `scripts/fixtures/aframe.html` |
+| `npm run check:previews` | Memaparkan setiap pratonton komponen dokumentasi (`docs/public/demo/preview.html?c=…`) dalam Chromium, menguji klik tetikus sebenar dan seretan peluncur, dan menyimpan tangkapan skrin ke `artifacts/previews/` |
 | `npm run audit:prod` | `npm audit` untuk kebergantungan pengeluaran sahaja |
 | `npm run lint` | ESLint untuk `src/`, `tests/`, `scripts/` dengan `--max-warnings=0` |
 

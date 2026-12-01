@@ -5,72 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SenangStart XR — Layout demo</title>
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-  <script src="senangstart-xr.min.js"></script>
+  <script src="senangstart-xr.min.js?v=20261201-demos"></script>
+  <script src="demo-kit.js?v=20261201-demos"></script>
   <style>
     html, body { margin: 0; height: 100%; background: #161618; overflow: hidden; }
     .hint {
       position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px;
       font: 12px/1.4 system-ui, sans-serif; color: #94a3b8; text-align: center;
-      background: rgba(22,22,24,.75);
+      background: rgba(22,22,24,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
   </style>
 </head>
 <body>
-  <a-scene background="color: #161618" vr-mode-ui="enabled: false">
-    <a-entity id="cameraRig" position="0 1.6 0">
-      <a-camera look-controls wasd-controls position="0 0 0">
-        <a-sxr-cursor id="cursor" fuse="true" fuse-timeout="800" design="ring"
-                      color="#F1F5F9" hover-color="#0EA5E9" active-color="#2563EB">
-        </a-sxr-cursor>
-      </a-camera>
+  <a-scene sxr-demo-kit background="color: #161618" renderer="antialias: true">
+    <a-entity id="stage">
+
+      <!-- Left: column panel themed through inheritance. Room is left for the
+           slider that "Add a slider" appends, so the relayout stays inside. -->
+      <a-sxr-flex-container id="panel" flex-direction="column"
+                            justify-content="center" align-items="center"
+                            item-padding="0.12" opacity="1" width="2.4" height="2.8"
+                            panel-color="#202127" panel-rounded="0.12"
+                            position="-1.35 0 0"
+                            font-color="#F1F5F9" background-color="#2A2B33"
+                            hover-color="#0EA5E9" active-color="#2563EB">
+        <a-sxr-label value="Column · inherited theme" font-size="0.11"
+                     height="0.3" width="2.1" background-color="#202127"></a-sxr-label>
+        <a-sxr-button width="1.9" height="0.42" radius="0.08" value="Uses panel theme"></a-sxr-button>
+        <a-sxr-toggle width="1.9" height="0.4" value="Also themed" font-size="0.14"></a-sxr-toggle>
+        <a-sxr-button id="adder" width="1.9" height="0.42" radius="0.08" value="Add a slider"
+                      onclick="addChild"></a-sxr-button>
+      </a-sxr-flex-container>
+
+      <!-- Right top: row panel with a second, scoped theme -->
+      <a-sxr-flex-container flex-direction="row" justify-content="space-between"
+                            align-items="center" opacity="1" width="2.6" height="0.8"
+                            panel-color="#0B2A6B" panel-rounded="0.1"
+                            position="1.45 1 0"
+                            font-color="#F1F5F9" background-color="#123A8C"
+                            hover-color="#10B981" active-color="#059669">
+        <a-sxr-label value="Row · own theme" font-size="0.11" width="1.2" height="0.3"
+                     background-color="#0B2A6B" margin="0 0 0 0.15"></a-sxr-label>
+        <a-sxr-icon-button width="0.45" height="0.45" icon="star"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.45" height="0.45" icon="heart" margin="0 0.15 0 0"></a-sxr-icon-button>
+      </a-sxr-flex-container>
+
+      <!-- Right bottom: wrapping grid -->
+      <a-sxr-flex-container flex-direction="row" flex-wrap="wrap" justify-content="center"
+                            align-items="center" item-padding="0.1" opacity="1"
+                            width="2.6" height="1.6" panel-color="#202127" panel-rounded="0.1"
+                            position="1.45 -0.6 0">
+        <a-sxr-label value="flex-wrap=&quot;wrap&quot;" font-size="0.11" width="2.4" height="0.3"
+                     background-color="#202127" margin="0.1 0 0 0"></a-sxr-label>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="home"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="magnifying-glass"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="bell"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="camera"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="microphone"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="sun"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="moon"></a-sxr-icon-button>
+        <a-sxr-icon-button width="0.42" height="0.42" icon="cog-6-tooth"></a-sxr-icon-button>
+      </a-sxr-flex-container>
     </a-entity>
-
-    <!-- Column panel, themed through inheritance -->
-    <a-sxr-flex-container id="panel" flex-direction="column"
-                          justify-content="center" align-items="center"
-                          item-padding="0.12" opacity="1" width="2.4" height="3"
-                          panel-color="#202127" panel-rounded="0.12"
-                          position="0 1.5 -2.8"
-                          font-family="Outfit-Regular.ttf"
-                          font-color="#F1F5F9"
-                          background-color="#202127"
-                          hover-color="#0EA5E9"
-                          active-color="#2563EB">
-      <a-sxr-label value="Inherited styles" font-size="0.1"
-                   height="0.3" width="2"></a-sxr-label>
-      <a-sxr-button width="1.8" height="0.42" value="Uses panel theme"></a-sxr-button>
-      <a-sxr-toggle width="1.2" height="0.36" value="Also themed"></a-sxr-toggle>
-      <a-sxr-button width="1.8" height="0.42" value="Adds a child…"
-                    onclick="addChild"></a-sxr-button>
-    </a-sxr-flex-container>
-
-    <!-- Row panel, a second theme to show scoping -->
-    <a-sxr-flex-container flex-direction="row" justify-content="center"
-                          align-items="center" item-padding="0.12"
-                          opacity="1" width="2.6" height="0.8"
-                          panel-color="#072B73" panel-rounded="0.1"
-                          position="0 0.7 -2.8"
-                          font-color="#F1F5F9" hover-color="#10B981"
-                          active-color="#059669">
-      <a-sxr-label value="Row theme" font-size="0.1" width="1.1" height="0.3"></a-sxr-label>
-      <a-sxr-icon-button width="0.4" height="0.4" icon="star"></a-sxr-icon-button>
-      <a-sxr-icon-button width="0.4" height="0.4" icon="heart"></a-sxr-icon-button>
-    </a-sxr-flex-container>
   </a-scene>
 
-  <div class="hint">Adding a child relayouts the column automatically. The two panels scope different themes.</div>
+  <div class="hint">Click “Add a slider” — the column relayouts itself. Each panel scopes its own theme; the grid wraps onto new lines.</div>
 
   <script>
     let added = false
     function addChild() {
-      const panel = document.getElementById('panel')
       if (added) { return }
       added = true
       const slider = document.createElement('a-sxr-slider')
-      slider.setAttribute('width', '1.8')
-      slider.setAttribute('height', '0.5')
+      slider.setAttribute('width', '1.9')
+      slider.setAttribute('height', '0.45')
       slider.setAttribute('percent', '0.4')
-      panel.appendChild(slider)
+      document.getElementById('panel').appendChild(slider)
+      document.getElementById('adder').setAttribute('disabled', 'true')
     }
   </script>
 </body>

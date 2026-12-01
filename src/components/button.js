@@ -4,6 +4,7 @@ AFRAME.registerComponent('sxr-button', {
     dependencies: ['sxr-item', 'sxr-interactable'],
     schema: {
         on: {default: 'click'},
+        disabled: {type: 'boolean', default: false},
         value: {type: 'string', default: ''},
         fontSize: {type: 'number', default: 0.2},
         fontFamily: {type: 'string', default: SXR.fonts.default},
@@ -35,6 +36,7 @@ AFRAME.registerComponent('sxr-button', {
         this.setText(data.value);
 
         this._onMouseEnter = function() {
+            if (SXR.isDisabled(component)) { return; }
             component.buttonEntity.removeAttribute('animation__leave');
             if (!(data.toggle)) {
                 component.buttonEntity.setAttribute('animation__enter', `property: material.color; from: ${data.backgroundColor}; to:${data.hoverColor}; dur:200;`);
@@ -42,6 +44,7 @@ AFRAME.registerComponent('sxr-button', {
         };
         el.addEventListener('mouseenter', this._onMouseEnter);
         this._onMouseLeave = function() {
+            if (SXR.isDisabled(component)) { return; }
             if (!(data.toggle)) {
                 component.buttonEntity.removeAttribute('animation__click');
                 component.buttonEntity.setAttribute('animation__leave', `property: material.color; from: ${data.hoverColor}; to:${data.backgroundColor}; dur:200; easing: easeOutQuad;`);
@@ -74,10 +77,12 @@ AFRAME.registerComponent('sxr-button', {
 
 
         this._onActivate = function(event) {
+            if (SXR.isDisabled(component)) { return; }
             if (!(data.toggle)) { // if not toggling flashing active state
                 component.buttonEntity.setAttribute('animation__click', `property: material.color; from: ${data.activeColor}; to:${data.backgroundColor}; dur:400; easing: easeOutQuad;`);
             }else{
                 component.setActiveState(!data.toggleState);
+                el.emit('change', {toggleState: data.toggleState});
             }
 
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
@@ -287,8 +292,10 @@ AFRAME.registerComponent('sxr-button', {
             this.textEntity = null;
             this.setText(this.data.value);
         }
+        SXR.syncDisabledVisuals(this);
     },
     remove: function () {
+        SXR.cancelDisabledVisuals(this);
         const el = this.el;
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
@@ -354,6 +361,7 @@ AFRAME.registerComponent('sxr-button', {
             }
         }
 
+        SXR.syncDisabledVisuals(this);
     },
     setActiveState: function (activeState) {
         // drives update(), which re-renders with the correct resting color;
@@ -421,6 +429,7 @@ AFRAME.registerPrimitive( 'a-sxr-button', {
         'bevel-thickness': 'sxr-item.bevelThickness',
         //gui button specific
         'on': 'sxr-button.on',
+        'disabled': 'sxr-button.disabled',
         'value': 'sxr-button.value',
         'font-size': 'sxr-button.fontSize',
         'font-family': 'sxr-button.fontFamily',

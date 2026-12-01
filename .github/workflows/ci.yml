@@ -49,8 +49,18 @@ jobs:
         env:
           SXR_BUNDLE: ${{ matrix.bundle }}
           SXR_AFRAME: ${{ matrix.aframe }}
+      - name: Documentation previews render and respond to the mouse
+        if: matrix.bundle == 'senangstart-xr.min.js'
+        run: npm run check:previews
+      - name: Consumer install with this A-Frame version
+        if: matrix.bundle == 'senangstart-xr.min.js'
+        run: npm run check:package
+        env:
+          SXR_AFRAME: ${{ matrix.aframe }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-${{ matrix.aframe }}-${{ matrix.bundle }}
-          path: artifacts/browser/
+          path: |
+            artifacts/browser/
+            artifacts/previews/

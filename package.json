@@ -1,6 +1,6 @@
 {
   "name": "@bookklik/senangstart-xr",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "SenangStart XR - 3D GUI components for A-Frame / WebXR",
   "author": "a-hakim",
   "license": "MIT",
@@ -16,6 +16,7 @@
     "src",
     "Outfit-Regular.ttf",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "repository": {
@@ -36,6 +37,7 @@
     "check:build": "node scripts/check-build.js",
     "check:package": "node scripts/verify-package.js",
     "check:browser": "node scripts/browser-check.js",
+    "check:previews": "npm run sync-docs-demo && node scripts/check-previews.js",
     "start": "webpack serve",
     "lint": "eslint src/ tests/ scripts/ --max-warnings=0",
     "lint:fix": "eslint src/ --fix",

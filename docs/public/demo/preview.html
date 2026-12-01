@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SenangStart XR — Component preview</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <script src="senangstart-xr.min.js?v=20261201-previews"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #161618; overflow: hidden; }
+    .readout {
+      position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px;
+      font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #94a3b8; text-align: center; background: rgba(22,22,24,.8);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .readout b { color: #e2e8f0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!--
+    Data-driven component preview for the documentation site.
+    Usage: preview.html?c=<component>  (e.g. ?c=button, ?c=flex-container)
+    Each variant renders the component with a different configuration and a
+    caption listing the attributes that differ from the defaults.
+  -->
+  <a-scene id="scene" background="color: #161618" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false"
+           renderer="antialias: true" loading-screen="enabled: false">
+    <a-entity id="camera" camera look-controls="enabled: false" position="0 0 4">
+      <!-- mouse / touch pointer: click, hover and drag like a VR laser -->
+    </a-entity>
+    <a-entity id="pointer" cursor="rayOrigin: mouse"
+              raycaster="objects: [sxr-interactable]; far: 100"></a-entity>
+    <a-entity id="grid"></a-entity>
+  </a-scene>
+  <div class="readout" id="readout">Click, drag or Tab + Enter/Space/arrows — emitted events appear here.</div>
+
+  <script>
+    // vertical-slider output label formatter used by one variant
+    window.sxrPreviewPercent = function (percent) { return Math.round(percent * 100) + '%'; };
+
+    const LABEL = 'a-sxr-label';
+    // Each variant: tag, attributes, optional caption override, optional
+    // children (flex containers) and an optional wrapper size (w x h, used
+    // for layout when it differs from width/height).
+    const VARIANTS = {
+      'button': [
+        {tag: 'a-sxr-button', attrs: {value: 'Default'}},
+        {tag: 'a-sxr-button', attrs: {value: 'Pill', radius: '0.2'}},
+        {tag: 'a-sxr-button', attrs: {value: 'Bevel', bevel: 'true'}},
+        {tag: 'a-sxr-button', attrs: {value: 'Toggle me', toggle: 'true'}},
+        {tag: 'a-sxr-button', attrs: {value: 'Teal', radius: '0.1', 'background-color': '#0F766E', 'hover-color': '#14B8A6', 'active-color': '#5EEAD4'}},
+        {tag: 'a-sxr-button', attrs: {value: 'Disabled', disabled: 'true'}},
+      ],
+      'icon-button': [
+        {tag: 'a-sxr-icon-button', attrs: {icon: 'check'}},
+        {tag: 'a-sxr-icon-button', attrs: {icon: 'heart', 'background-color': '#9F1239', 'hover-color': '#E11D48'}},
+        {tag: 'a-sxr-icon-button', attrs: {icon: 'play', 'icon-active': 'pause', toggle: 'true'}},
+        {tag: 'a-sxr-icon-button', attrs: {icon: 'cog-6-tooth', 'icon-font-size': '0.25'}},
+        {tag: 'a-sxr-icon-button', attrs: {icon: 'trash', disabled: 'true'}},
+      ],
+      'icon-label-button': [
+        {tag: 'a-sxr-icon-label-button', attrs: {icon: 'sparkles', value: 'Generate'}},
+        {tag: 'a-sxr-icon-label-button', attrs: {icon: 'home', value: 'Home', 'background-color': '#1E3A8A', 'hover-color': '#2563EB'}},
+        {tag: 'a-sxr-icon-label-button', attrs: {icon: 'play', 'icon-active': 'pause', value: 'Play', toggle: 'true'}},
+        {tag: 'a-sxr-icon-label-button', attrs: {icon: 'trash', value: 'Delete', disabled: 'true'}},
+      ],
+      'toggle': [
+        {tag: 'a-sxr-toggle', attrs: {value: 'Wi-Fi'}},
+        {tag: 'a-sxr-toggle', attrs: {value: 'Bluetooth', checked: 'true'}},
+        {tag: 'a-sxr-toggle', attrs: {value: 'Eco mode', checked: 'true', 'active-color': '#16A34A'}},
+        {tag: 'a-sxr-toggle', attrs: {value: 'Locked', disabled: 'true'}},
+      ],
+      'radio': [
+        {tag: 'a-sxr-radio', attrs: {value: 'Low', group: 'quality', checked: 'true'}},
+        {tag: 'a-sxr-radio', attrs: {value: 'Medium', group: 'quality'}},
+        {tag: 'a-sxr-radio', attrs: {value: 'High', group: 'quality'}},
+        {tag: 'a-sxr-radio', attrs: {value: 'Green', group: 'color', checked: 'true', 'active-color': '#16A34A'}},
+        {tag: 'a-sxr-radio', attrs: {value: 'Amber', group: 'color', 'active-color': '#D97706'}},
+        {tag: 'a-sxr-radio', attrs: {value: 'Unavailable', group: 'color', disabled: 'true'}},
+      ],
+      'checkbox': [
+        {tag: 'a-sxr-checkbox', attrs: {value: 'Unchecked'}},
+        {tag: 'a-sxr-checkbox', attrs: {value: 'Checked', checked: 'true'}},
+        {tag: 'a-sxr-checkbox', attrs: {value: 'Select all', indeterminate: 'true'}},
+        {tag: 'a-sxr-checkbox', attrs: {value: 'Green', checked: 'true', 'active-color': '#16A34A'}},
+        {tag: 'a-sxr-checkbox', attrs: {value: 'Disabled', checked: 'true', disabled: 'true'}},
+      ],
+      'slider': [
+        {tag: 'a-sxr-slider', attrs: {percent: '0.5'}},
+        {tag: 'a-sxr-slider', attrs: {min: '0', max: '10', step: '1', percent: '0.3'}},
+        {tag: 'a-sxr-slider', attrs: {percent: '0.7', 'active-color': '#16A34A', 'handle-color': '#DCFCE7', 'background-color': '#202127'}},
+        {tag: 'a-sxr-slider', attrs: {percent: '0.4', disabled: 'true'}},
+      ],
+      'vertical-slider': [
+        {tag: 'a-sxr-vertical-slider', attrs: {percent: '0.5'}, w: 1.2},
+        {tag: 'a-sxr-vertical-slider', attrs: {min: '0', max: '100', step: '25', percent: '0.75'}, w: 1.2},
+        {tag: 'a-sxr-vertical-slider', attrs: {percent: '0.3', 'output-function': 'sxrPreviewPercent', 'active-color': '#16A34A'}, w: 1.2},
+        {tag: 'a-sxr-vertical-slider', attrs: {percent: '0.6', disabled: 'true'}, w: 1.2},
+      ],
+      'input': [
+        {tag: 'a-sxr-input', attrs: {value: 'Hello XR'}},
+        {tag: 'a-sxr-input', attrs: {value: 'Click to type', 'native-editing': 'true'}},
+        {tag: 'a-sxr-input', attrs: {value: 'Dark field', 'background-color': '#202127', 'font-color': '#F1F5F9', 'border-hover-color': '#22D3EE'}},
+        {tag: 'a-sxr-input', attrs: {value: 'Read only', disabled: 'true'}},
+      ],
+      'label': [
+        {tag: LABEL, attrs: {value: 'Default label'}},
+        {tag: LABEL, attrs: {value: 'Left aligned', align: 'left'}},
+        {tag: LABEL, attrs: {value: 'Large', 'font-size': '0.3'}},
+        {tag: LABEL, attrs: {value: 'Accent panel', 'background-color': '#2563EB'}},
+        {tag: LABEL, attrs: {value: 'Outlined', 'text-stroke-color': '#2563EB', 'text-stroke-width': '6', 'background-color': '#F1F5F9', 'font-color': '#161618'}},
+        {tag: LABEL, attrs: {value: 'A longer label that wraps onto two lines', 'font-size': '0.14'}},
+      ],
+      'progress-bar': [
+        {tag: 'a-sxr-progress-bar', attrs: {percent: '0.25'}},
+        {tag: 'a-sxr-progress-bar', attrs: {percent: '0.6', 'active-color': '#16A34A'}},
+        {tag: 'a-sxr-progress-bar', attrs: {percent: '0.9', 'active-color': '#D97706', 'background-color': '#3F3F46'}},
+        {tag: 'a-sxr-progress-bar', attrs: {percent: '0'}, animate: 'percent', caption: 'percent animated 0 → 1\n(setAttribute from code)'},
+      ],
+      'circle-loader': [
+        {tag: 'a-sxr-circle-loader', attrs: {loaded: '0.25'}},
+        {tag: 'a-sxr-circle-loader', attrs: {loaded: '0.6', 'active-color': '#16A34A'}},
+        {tag: 'a-sxr-circle-loader', attrs: {loaded: '1', 'active-color': '#D97706'}},
+        {tag: 'a-sxr-circle-loader', attrs: {loaded: '0'}, animate: 'loaded', caption: 'loaded animated 0 → 1\n(setAttribute from code)'},
+      ],
+      'circle-timer': [
+        {tag: 'a-sxr-circle-timer', attrs: {'count-down': '10'}},
+        {tag: 'a-sxr-circle-timer', attrs: {'count-down': '30', 'active-color': '#16A34A'}},
+        {tag: 'a-sxr-circle-timer', attrs: {'count-down': '5', 'active-color': '#E11D48', 'font-color': '#FECDD3'}},
+      ],
+      'flex-container': [
+        {tag: 'a-sxr-flex-container', attrs: {'justify-content': 'flexStart', 'item-padding': '0.05'}, kids: 3},
+        {tag: 'a-sxr-flex-container', attrs: {'justify-content': 'center', 'align-items': 'center', 'item-padding': '0.05'}, kids: 3},
+        {tag: 'a-sxr-flex-container', attrs: {'justify-content': 'space-between', 'align-items': 'center'}, kids: 3},
+        {tag: 'a-sxr-flex-container', attrs: {'justify-content': 'space-evenly', 'align-items': 'flexEnd'}, kids: 3},
+        {tag: 'a-sxr-flex-container', attrs: {'flex-direction': 'column', 'align-items': 'center', 'item-padding': '0.05'}, kids: 3, kidSize: [1, 0.22]},
+        {tag: 'a-sxr-flex-container', attrs: {'flex-wrap': 'wrap', 'item-padding': '0.05', 'justify-content': 'center'}, kids: 5},
+      ],
+      'rounded': [
+        {tag: 'a-rounded', attrs: {radius: '0', color: '#2563EB'}},
+        {tag: 'a-rounded', attrs: {radius: '0.1', color: '#0EA5E9'}},
+        {tag: 'a-rounded', attrs: {radius: '0.3', color: '#16A34A'}},
+        {tag: 'a-rounded', attrs: {radius: '0.3', color: '#F1F5F9', opacity: '0.4'}},
+      ],
+      'cursor': [
+        {tag: 'a-sxr-cursor', attrs: {design: 'dot'}, cursor: true},
+        {tag: 'a-sxr-cursor', attrs: {design: 'ring'}, cursor: true},
+        {tag: 'a-sxr-cursor', attrs: {design: 'cross'}, cursor: true},
+        {tag: 'a-sxr-cursor', attrs: {design: 'reticle', color: '#0EA5E9'}, cursor: true},
+      ],
+    };
+
+    // default sizes per component (width x height of the widget itself)
+    const SIZES = {
+      'button': [1.4, 0.45], 'icon-button': [0.6, 0.6], 'icon-label-button': [1.6, 0.45],
+      'toggle': [1.8, 0.45], 'radio': [1.8, 0.4], 'checkbox': [1.8, 0.4],
+      'slider': [2.2, 0.45], 'vertical-slider': [0.4, 1.6], 'input': [2, 0.45],
+      'label': [2, 0.45], 'progress-bar': [2, 0.2], 'circle-loader': [0.8, 0.8],
+      'circle-timer': [0.8, 0.8], 'flex-container': [2.2, 1], 'rounded': [1.2, 0.8],
+      'cursor': [0.4, 0.4],
+    };
+
+    // light cards for widgets whose default colors target light panels
+    const PANELS = {'toggle': '#F1F5F9', 'radio': '#F1F5F9', 'checkbox': '#F1F5F9'};
+
+    const params = new URLSearchParams(location.search);
+    const name = params.get('c') || 'button';
+    const variants = VARIANTS[name] || [];
+    const size = SIZES[name] || [1, 1];
+    const grid = document.getElementById('grid');
+    const readout = document.getElementById('readout');
+    const STATIC = ['label', 'progress-bar', 'circle-loader', 'circle-timer', 'rounded', 'cursor'];
+    if (STATIC.indexOf(name) !== -1) {
+      readout.textContent = 'Each tile shows the attributes it sets.';
+    }
+
+    const caption = function (variant) {
+      if (variant.caption) { return variant.caption; }
+      const text = Object.keys(variant.attrs)
+        .filter(function (key) { return key !== 'value'; })
+        .map(function (key) { return key + '="' + variant.attrs[key] + '"'; })
+        .join('\n');
+      return text || 'defaults';
+    };
+
+    const build = function () {
+      // one caption line per attribute; every cell reserves the tallest
+      const captionLines = variants.reduce(function (m, v) { return Math.max(m, caption(v).split('\n').length); }, 1);
+      const captionH = 0.13 * captionLines + 0.06;
+      const cellW = Math.max(variants.reduce(function (m, v) { return Math.max(m, v.w || 0); }, 0), size[0], 1.6) + 0.4;
+      const cellH = size[1] + captionH + 0.3;
+      // up to 3 columns; 4 variants read best as a 2 x 2 grid
+      const columns = variants.length === 4 ? 2 : Math.min(3, variants.length);
+      const rows = Math.ceil(variants.length / columns);
+      const totalW = columns * cellW;
+      const totalH = rows * cellH;
+
+
+      variants.forEach(function (variant, index) {
+        const col = index % columns;
+        const row = Math.floor(index / columns);
+        const x = -totalW / 2 + cellW * (col + 0.5);
+        const y = totalH / 2 - cellH * (row + 0.5);
+
+        const cell = document.createElement('a-entity');
+        cell.setAttribute('position', x + ' ' + y + ' 0');
+        grid.appendChild(cell);
+
+        // caption above the widget
+        const label = document.createElement(LABEL);
+        label.setAttribute('value', caption(variant));
+        label.setAttribute('width', String(cellW - 0.1));
+        label.setAttribute('height', String(captionH));
+        label.setAttribute('font-size', '0.1');
+        label.setAttribute('line-height', '0.13');
+        label.setAttribute('font-color', '#94A3B8');
+        label.setAttribute('background-color', '#161618');
+        label.setAttribute('position', '0 ' + (size[1] / 2 + 0.08 + captionH / 2) + ' 0');
+        cell.appendChild(label);
+
+        let holder = cell;
+        if (variant.cursor) {
+          // a cursor positions itself at `distance`; give it its own parent
+          // a cursor sits at `distance` (-1) from its parent: scale the
+          // parent so the reticle reads at preview size, back at z = 0
+          holder = document.createElement('a-entity');
+          holder.setAttribute('position', '0 0 6');
+          holder.setAttribute('scale', '6 6 6');
+          cell.appendChild(holder);
+        }
+        if (PANELS[name]) {
+          const card = document.createElement('a-rounded');
+          card.setAttribute('width', String(size[0] + 0.2));
+          card.setAttribute('height', String(size[1] + 0.12));
+          card.setAttribute('radius', '0.08');
+          card.setAttribute('color', PANELS[name]);
+          card.setAttribute('position', '0 0 -0.02');
+          cell.appendChild(card);
+        }
+        const el = document.createElement(variant.tag);
+        el.setAttribute('width', String(size[0]));
+        el.setAttribute('height', String(size[1]));
+        if (name === 'flex-container') {
+          el.setAttribute('opacity', '1');
+          el.setAttribute('panel-color', '#202127');
+        }
+        Object.keys(variant.attrs).forEach(function (key) { el.setAttribute(key, variant.attrs[key]); });
+        el.classList.add('sxr-preview-variant');
+
+        for (let k = 0; k < (variant.kids || 0); k++) {
+          const kid = document.createElement('a-sxr-button');
+          const kidSize = variant.kidSize || [0.5, 0.3];
+          kid.setAttribute('width', String(kidSize[0]));
+          kid.setAttribute('height', String(kidSize[1]));
+          kid.setAttribute('value', String(k + 1));
+          kid.setAttribute('font-size', '0.12');
+          kid.setAttribute('radius', '0.05');
+          kid.setAttribute('margin', '0.05 0.05 0.05 0.05');
+          el.appendChild(kid);
+        }
+        holder.appendChild(el);
+
+        if (variant.animate) {
+          let t = 0;
+          setInterval(function () {
+            t = (t + 0.02) % 1.2;
+            el.setAttribute(variant.animate, String(Math.min(1, t)));
+          }, 60);
+        }
+      });
+
+      // fit the grid in view
+      const fit = function () {
+        const camera = document.getElementById('camera');
+        const aspect = Math.max(0.3, window.innerWidth / Math.max(1, window.innerHeight - 28));
+        const vfov = 80 * Math.PI / 180;
+        const tan = Math.tan(vfov / 2);
+        const distance = Math.max(totalH / 2 / tan, totalW / 2 / (tan * aspect)) * 1.15 + 0.2;
+        camera.setAttribute('position', '0 -0.08 ' + distance.toFixed(3));
+      };
+      fit();
+      window.addEventListener('resize', fit);
+    };
+
+    const show = function (type, evt) {
+      const detail = evt.detail || {};
+      const keys = Object.keys(detail).filter(function (key) {
+        const v = detail[key];
+        return v === null || ['string', 'number', 'boolean'].indexOf(typeof v) !== -1;
+      });
+      const parts = keys.map(function (key) {
+        const v = detail[key];
+        return key + ': ' + (typeof v === 'number' ? Math.round(v * 1000) / 1000 : JSON.stringify(v));
+      });
+      readout.innerHTML = '<b>' + type + '</b> ' + (parts.length ? '{ ' + parts.join(', ') + ' }' : '');
+    };
+    const scene = document.getElementById('scene');
+    const isVariant = function (evt) {
+      return evt.target && evt.target.classList && evt.target.classList.contains('sxr-preview-variant');
+    };
+    let lastValueEvent = 0;
+    ['change', 'input'].forEach(function (type) {
+      scene.addEventListener(type, function (evt) {
+        if (!isVariant(evt)) { return; }
+        lastValueEvent = performance.now();
+        show(type, evt);
+      });
+    });
+    // plain clicks are shown unless the same activation already reported a
+    // change/input (widgets emit those from inside their click handler)
+    scene.addEventListener('click', function (evt) {
+      if (!isVariant(evt) || performance.now() - lastValueEvent < 50) { return; }
+      show('click', {detail: {}});
+    });
+
+    if (scene.hasLoaded) { build(); } else { scene.addEventListener('loaded', build); }
+  </script>
+</body>
+</html>

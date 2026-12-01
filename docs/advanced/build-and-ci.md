@@ -49,8 +49,9 @@ with the showcase scene at the root.
 | Script | What it checks |
 | --- | --- |
 | `npm run check:build` | Bundle, source-map and font copies in `dist/` and `examples/js/` are in sync (hash comparison) |
-| `npm run check:package` | `npm pack` then a strict consumer install with `aframe@1.8.0`; a failed install fails the check |
+| `npm run check:package` | `npm pack` then a strict consumer install with `aframe@1.8.0` (or `SXR_AFRAME=<version>`); a failed install fails the check |
 | `npm run check:browser` | Playwright integration runner over `scripts/fixtures/aframe.html` |
+| `npm run check:previews` | Renders every docs component preview (`docs/public/demo/preview.html?c=…`) in Chromium, drives real mouse clicks and a slider drag, and saves screenshots to `artifacts/previews/` |
 | `npm run audit:prod` | `npm audit` for production dependencies only |
 | `npm run lint` | ESLint over `src/`, `tests/`, `scripts/` with `--max-warnings=0` |
 

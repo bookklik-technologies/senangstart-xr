@@ -2,6 +2,14 @@
 
 Peluncur menegak dengan gelembung penunjuk hover yang menunjukkan nilai di bawah penuding, dan label output yang boleh memformatkan nilai melalui fungsi.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi peluncur menegak" src="/demo/preview.html?c=vertical-slider" height="440" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya. Klik, seret, atau
+<kbd>Tab</kbd> ke widget dan gunakan papan kekunci — bar di bawah adegan
+memaparkan peristiwa yang dikeluarkan.
+
 ### Komponen a-sxr-vertical-slider {#a-sxr-vertical-slider-component}
 #### Sifat {#properties}
 
@@ -22,6 +30,10 @@ Peluncur menegak dengan gelembung penunjuk hover yang menunjukkan nilai di bawah
 | hover-width         | Lebar label yang menunjukkan kedudukan hover pengguna | 0.7            |
 | keyboard-step       | Peratus ditambah/dikurangkan bagi setiap tekanan kekunci anak panah apabila difokuskan | 0.05           |
 | key                 | Kekunci pintasan teks yang mengaktifkan widget (cth. 'e') |                |
+| disabled            | Melumpuhkan widget: mengabaikan input, memalapkannya dan menetapkan aria-disabled | false |
+| min                 | Nilai di permulaan trek (`getValue()` / `value` acara) | 0 |
+| max                 | Nilai di hujung trek | 1 |
+| step                | Menjajarkan nilai kepada gandaan langkah ini (0 = berterusan) | 0 |
 | key-code            | Kekunci pintasan angka lama (cth. 13 untuk Enter) | -1             |
 | margin              | Margin di sekeliling item | '0 0 0 0'      |
 | onclick             | Fungsi Javascript untuk dilaksanakan semasa klik |                |
@@ -48,6 +60,34 @@ Peluncur menegak dengan gelembung penunjuk hover yang menunjukkan nilai di bawah
 </a-sxr-vertical-slider>
 ```
 
+## Julat, langkah dan seretan {#ranges-steps-and-dragging}
+
+`percent` (0–1) ialah kedudukan sepanjang trek. Tetapkan `min`, `max` dan
+`step` untuk bekerja dalam unit anda sendiri; `step` menjajarkan setiap
+perubahan penuding, seretan dan papan kekunci, dan kekunci anak panah kemudian
+bergerak tepat satu langkah.
+
+```html
+<a-sxr-vertical-slider id="volume" min="0" max="100" step="5" percent="0.5"
+                       width="0.5" height="2.5"></a-sxr-vertical-slider>
+```
+
+```js
+const volume = document.querySelector('#volume')
+volume.addEventListener('input', (e) => preview(e.detail.value))   // langsung, semasa menyeret
+volume.addEventListener('change', (e) => save(e.detail.value))     // disahkan
+
+volume.components['sxr-vertical-slider'].getValue()   // 50
+volume.components['sxr-vertical-slider'].setValue(75) // bergerak secara senyap (tiada peristiwa)
+```
+
+Tekan pada trek dan **seret**: nilai mengikut sinar kursor atau pengawal pada
+setiap bingkai, terus menjejak melepasi hujung trek (dihadkan), dan
+mengesahkan satu peristiwa `change` apabila dilepaskan. Seretan berfungsi
+dengan kursor tetikus, `laser-controls` dan kursor renungan.
+
+`aria-valuemin`, `aria-valuemax` dan `aria-valuenow` melaporkan nilai julat.
+
 ## Tandatangan panggil balik {#callback-signature}
 
 Panggil balik `onclick` menerima **`(percent)`** — untuk pengaktifan penuding dan papan kekunci:
@@ -59,6 +99,9 @@ function slideActionFunction(percent) {
 ```
 
 ## Label output {#output-label}
+
+Secara lalai label memaparkan nilai semasa dalam julat `min`–`max` peluncur
+(dibundarkan kepada dua perpuluhan). `output-function` boleh menggantikannya.
 
 `output-function` menamakan **fungsi global** yang menukar peratus mentah kepada teks yang dipaparkan:
 

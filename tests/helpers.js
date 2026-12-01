@@ -158,7 +158,7 @@ function createSXR(overrides) {
   const createdIconEntities = [];
   const removedEntities = [];
 
-  const sxr = Object.assign({
+  const sxr = Object.assign({}, require('../src/scripts/utils.js'), {
     colors: {
       primary: '#2563EB',
       secondary: '#0EA5E9',

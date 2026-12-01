@@ -4,6 +4,12 @@ A countdown ring with 25/50/75/100 tick marks and a remaining-seconds readout.
 
 <DemoWidget title="Circle timer with progress meters" src="/demo/values.html" height="420" />
 
+## Preview
+
+<DemoWidget title="Circle timer configurations" src="/demo/preview.html?c=circle-timer" height="340" />
+
+Each tile is captioned with the attributes it sets.
+
 ### a-sxr-circle-timer Component
 #### Properties
 

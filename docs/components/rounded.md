@@ -8,6 +8,12 @@ is useful on its own for backing plates behind a layout.
 This component's primitive is `a-rounded` — it is not prefixed with `sxr-`.
 :::
 
+## Preview
+
+<DemoWidget title="Rounded panel configurations" src="/demo/preview.html?c=rounded" height="400" />
+
+Each tile is captioned with the attributes it sets.
+
 ## Properties
 
 | Property | Description | Default Value |

@@ -4,6 +4,7 @@ AFRAME.registerComponent('sxr-input', {
     dependencies: ['sxr-item', 'sxr-interactable'],
     schema: {
         on: {default: 'click'},
+        disabled: {type: 'boolean', default: false},
         value: {type: 'string', default: ''},
         nativeEditing: {type: 'boolean', default: false},
         fontSize: {type: 'number', default: 0.2},
@@ -35,6 +36,7 @@ AFRAME.registerComponent('sxr-input', {
         el.setAttribute('aria-label', data.value);
 
         this._onMouseEnter = function () {
+            if (SXR.isDisabled(component)) { return; }
             el.setAttribute('material', 'color', data.hoverColor);
             component.borderTopEntity.setAttribute('material', 'color', data.borderHoverColor);
             component.borderBottomEntity.setAttribute('material', 'color', data.borderHoverColor);
@@ -53,6 +55,7 @@ AFRAME.registerComponent('sxr-input', {
         el.addEventListener('mouseleave', this._onMouseLeave);
 
         this._onClick = function (evt) {
+            if (SXR.isDisabled(component)) { return; }
             if (data.nativeEditing) {
                 component.focusNativeField();
             }
@@ -73,6 +76,7 @@ AFRAME.registerComponent('sxr-input', {
         this._onBlur = () => this._onMouseLeave();
         el.addEventListener('focus', this._onFocus);
         el.addEventListener('blur', this._onBlur);
+        if (data.disabled) { SXR.syncDisabledVisuals(this); }
 
         // rebind the activation listener when the event name changes
         this._updateActivationBinding = function (oldEventName) {
@@ -144,6 +148,7 @@ AFRAME.registerComponent('sxr-input', {
     },
     remove: function () {
         const el = this.el;
+        SXR.cancelDisabledVisuals(this);
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
         el.removeEventListener(this.data.on, this._onClick);
@@ -267,9 +272,13 @@ AFRAME.registerComponent('sxr-input', {
             this._updateActivationBinding(oldData.on);
         }
 
-        if (!data.nativeEditing && this.nativeField) {
+        if ((!data.nativeEditing || data.disabled) && this.nativeField) {
             this._commitNativeValue();
             this._teardownNativeField();
+        }
+        if (data.disabled !== oldData.disabled) {
+            if (data.disabled) { this._onMouseLeave(); }
+            SXR.syncDisabledVisuals(this);
         }
         if (['fontSize', 'fontFamily', 'fontColor'].some(key => data[key] !== oldData[key]) && this.textEntity) {
             this.setText(data.value);
@@ -322,6 +331,7 @@ AFRAME.registerPrimitive( 'a-sxr-input', {
         'margin': 'sxr-item.margin',
         //gui input specific
         'value': 'sxr-input.value',
+        'disabled': 'sxr-input.disabled',
         'native-editing': 'sxr-input.nativeEditing',
         'font-size': 'sxr-input.fontSize',
         'font-family': 'sxr-input.fontFamily',

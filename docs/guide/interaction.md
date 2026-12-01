@@ -29,9 +29,43 @@ document.querySelector('a-sxr-button')
 | Event | Detail | Emitted by |
 | --- | --- | --- |
 | `click` | The originating DOM/A-Frame event | All interactive widgets |
+| `change` | `{ checked, value }` | `a-sxr-toggle` / `a-sxr-checkbox` when the user flips it |
+| `change` | `{ checked: true, value, group }` | `a-sxr-radio` when the user selects it |
+| `change` | `{ toggleState }` | Buttons with `toggle="true"` |
+| `input` | `{ percent, value, source }` on every change, including mid-drag | `a-sxr-slider`, `a-sxr-vertical-slider` |
+| `change` | `{ percent, value, source }` once committed (click, key, drag release) | `a-sxr-slider`, `a-sxr-vertical-slider` |
 | `input` | `{ value }` while the value changes | `a-sxr-input` (native editing) |
 | `change` | `{ value }` on commit | `a-sxr-input` (native editing) |
 | `hovergui` / `leavegui` | Cursor enter/leave | `a-sxr-cursor` |
+
+`change` and `input` fire only for **user** interaction. Setting a property
+from code (`el.setAttribute('checked', true)`) updates the widget silently,
+like a native HTML form control. Slider `source` is `'pointer'` or
+`'keyboard'`.
+
+```js
+document.querySelector('#volume').addEventListener('change', (event) => {
+  console.log('volume is now', event.detail.value)
+})
+```
+
+## Disabling widgets
+
+Every interactive widget accepts `disabled="true"`. A disabled widget ignores
+pointer, keyboard, shortcut and drag input, skips its hover animation, renders
+dimmed, and sets `aria-disabled="true"`. Toggling it back restores the original
+look exactly.
+
+```html
+<a-sxr-button value="Submit" disabled="true"></a-sxr-button>
+```
+
+```js
+button.setAttribute('disabled', false)
+```
+
+Toggles and radios also keep their original `active="false"` switch; either one
+disables them.
 
 ### Callback signatures
 

@@ -2,6 +2,12 @@
 
 Label teks yang dipaparkan melalui kanvas dengan pembalutan, penjajaran dan strok pilihan.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi label" src="/demo/preview.html?c=label" height="380" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya.
+
 ### Komponen a-sxr-label {#a-sxr-label-component}
 #### Sifat {#properties}
 

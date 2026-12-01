@@ -41,6 +41,38 @@ npm install @bookklik/senangstart-xr
 </a-scene>
 ```
 
+Listen to standard events instead of global callbacks, constrain sliders to
+your own units, and disable widgets declaratively:
+
+```html
+<a-sxr-slider id="volume" min="0" max="100" step="5" percent="0.5"
+              width="2.5" height="0.5"></a-sxr-slider>
+<a-sxr-toggle id="wifi" value="Wi-Fi" width="2" height="0.5"></a-sxr-toggle>
+<a-sxr-button value="Submit" disabled="true"></a-sxr-button>
+
+<script>
+  volume.addEventListener('input',  e => preview(e.detail.value)) // live, mid-drag
+  volume.addEventListener('change', e => save(e.detail.value))    // committed
+  wifi.addEventListener('change',   e => setWifi(e.detail.checked))
+</script>
+```
+
+## Highlights
+
+- **Pointer, controller, gaze and keyboard** input on every widget, with
+  drag-to-adjust sliders that follow the cursor or `laser-controls` ray.
+- **Standard `change` / `input` events** with useful `detail`, plus optional
+  global-function callbacks (`onclick="fn"`).
+- **`disabled` everywhere**, dimming the widget and setting `aria-disabled`;
+  WAI-ARIA roles and keyboard operation throughout.
+- **Flexbox-style layout** with `space-between` / `space-around` /
+  `space-evenly`, live relayout on insert/remove/resize, and hidden children
+  that take no space.
+- **Live attributes**: every property can change after init without leaking
+  GPU resources.
+- Safe to include twice, and validated in real browsers against A-Frame 1.7
+  and 1.8.
+
 Run the bundled showcase to see the widgets in action:
 
 ```bash
@@ -59,12 +91,13 @@ npm start   # http://localhost:8080
 | sxr-icon-button       | a-sxr-icon-button        | Button with icon label instead of text                   |
 | sxr-icon-label-button | a-sxr-icon-label-button  | Button with both icon and text labels                    |
 | sxr-radio             | a-sxr-radio              | Radio button                                             |
+| sxr-checkbox          | a-sxr-checkbox           | Checkbox (with indeterminate state)                      |
 | sxr-toggle            | a-sxr-toggle             | Toggle button                                            |
 | sxr-slider            | a-sxr-slider             | Slider component                                         |
 | sxr-vertical-slider   | a-sxr-vertical-slider    | Vertical slider component                                |
 | sxr-input             | a-sxr-input              | Text input field                                         |
 | sxr-label             | a-sxr-label              | Text label                                               |
-| sxr-progress-bar      | a-sxr-progressbar        | Progress bar                                             |
+| sxr-progress-bar      | a-sxr-progress-bar       | Progress bar (`a-sxr-progressbar` also works)            |
 | sxr-circle-loader     | a-sxr-circle-loader      | Circular progress meter                                  |
 | sxr-circle-timer      | a-sxr-circle-timer       | Circular progress meter with timer                       |
 
@@ -82,7 +115,7 @@ Supported A-Frame versions are **1.7.x and 1.8.x** (peer dependency
 ```bash
 npm install
 npm start           # webpack-dev-server on :8080 serving examples/
-npm test            # 14 suites / 108 tests
+npm test            # Jest unit + docs-drift suites
 npm run lint        # zero warnings tolerated
 npm run dist        # build bundles + font to dist/
 npm run docs:dev    # VitePress documentation site
@@ -91,6 +124,10 @@ npm run docs:build  # build the docs site
 
 See the [Build & CI guide](https://bookklik-technologies.github.io/senangstart-xr/advanced/build-and-ci)
 for the full script reference and CI pipeline.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -2,6 +2,12 @@
 
 Penuding untuk berinteraksi dengan elemen GUI. Empat reka bentuk tersedia, dan kursor menyokong interaksi pandangan (fuse) untuk mudah alih dan set kepala.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi kursor" src="/demo/preview.html?c=cursor" height="380" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya.
+
 ### Komponen a-sxr-cursor {#a-sxr-cursor-component}
 #### Sifat {#properties}
 
@@ -12,6 +18,8 @@ Penuding untuk berinteraksi dengan elemen GUI. Empat reka bentuk tersedia, dan k
 | active-color| Warna pilihan/aktif kursor | #2563EB       |
 | distance    | jarak penuding dari kamera | -1            |
 | design      | pilih reka bentuk: 'dot', 'ring', 'cross' atau 'reticle' | 'dot'         |
+| fuse             | Aktifkan dengan merenung widget (fuse kursor A-Frame; lalai true pada peranti mudah alih) | false |
+| fuse-timeout     | Tempoh renungan dalam milisaat sebelum klik fuse | 1500 |
 
 Primitif `a-sxr-cursor` menyertakan raycaster dengan skop yang ditetapkan secara lalai (`objects: [sxr-interactable]`, `interval: 100`), jadi raycast kursor hanya menyemak widget interaktif dan bukannya seluruh adegan. Gantikannya dengan atribut `raycaster="..."` jika anda memerlukan sasaran lain.
 

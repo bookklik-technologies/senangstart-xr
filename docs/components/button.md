@@ -6,6 +6,14 @@ via `Enter` / `Space`.
 
 <DemoWidget title="Buttons in a live scene" src="/demo/controls.html" height="400" />
 
+## Preview
+
+<DemoWidget title="Button configurations" src="/demo/preview.html?c=button" height="400" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-button Component
 #### Properties
 
@@ -24,6 +32,9 @@ via `Enter` / `Space`.
 | toggle             | If true, button acts as toggle button with on/off state   | false         |
 | toggle-state       | Setting the toggle button on/off state                    | false         |
 | key                | Textual shortcut key that activates the widget (e.g. 'e') |               |
+| disabled           | Disables the widget: ignores input, dims it and sets aria-disabled | false |
+| onclick            | Name of a global function called on activation |  |
+| onhover            | Name of a global function called on hover |  |
 | key-code           | Legacy numeric shortcut key (e.g. 32 for Space)           | -1            |
 | width              | Width of button                                           | 1             |
 | height             | Height of button                                          | 1             |
@@ -108,3 +119,5 @@ held in `toggle-state`:
 ```js
 button.setAttribute('toggle-state', 'true')
 ```
+
+Each user press of a toggle button emits `change` with `{ toggleState }`.

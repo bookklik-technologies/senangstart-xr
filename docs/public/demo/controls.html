@@ -5,87 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SenangStart XR — Controls demo</title>
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-  <script src="senangstart-xr.min.js?v=20261004-rounded-buttons"></script>
+  <script src="senangstart-xr.min.js?v=20261201-demos"></script>
+  <script src="demo-kit.js?v=20261201-demos"></script>
   <style>
     html, body { margin: 0; height: 100%; background: #161618; overflow: hidden; }
     .hint {
       position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px;
       font: 12px/1.4 system-ui, sans-serif; color: #94a3b8; text-align: center;
-      background: rgba(22,22,24,.75);
+      background: rgba(22,22,24,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
   </style>
 </head>
 <body>
-  <a-scene background="color: #161618" vr-mode-ui="enabled: false">
-    <a-entity id="cameraRig" position="0 1.6 0">
-      <a-camera look-controls wasd-controls position="0 0 0">
-        <a-sxr-cursor id="cursor" fuse="true" fuse-timeout="800" design="ring"
-                      color="#F1F5F9" hover-color="#0EA5E9" active-color="#2563EB">
-        </a-sxr-cursor>
-      </a-camera>
+  <a-scene sxr-demo-kit background="color: #161618" renderer="antialias: true">
+    <a-entity id="stage">
+      <a-sxr-label id="readout" value="Try a control" width="5" height="0.36"
+                   font-size="0.13" font-color="#94A3B8" background-color="#161618"
+                   position="0 1.65 0"></a-sxr-label>
+
+      <a-sxr-flex-container flex-direction="column" justify-content="center"
+                            align-items="center" item-padding="0.1"
+                            opacity="1" width="2.4" height="2.8"
+                            panel-color="#202127" panel-rounded="0.1"
+                            position="-1.3 0 0">
+        <a-sxr-label value="Buttons" font-size="0.12" height="0.3" width="2"
+                     background-color="#202127"></a-sxr-label>
+        <a-sxr-button width="1.9" height="0.42" value="Rounded button" radius="0.1"
+                      onclick="onPress" key="b"></a-sxr-button>
+        <a-sxr-icon-button width="0.5" height="0.5" icon="cog-6-tooth"
+                           icon-active="check" toggle="true" onclick="onPress"></a-sxr-icon-button>
+        <a-sxr-icon-label-button width="1.9" height="0.42" icon="sparkles"
+                                value="Generate" font-size="0.14"
+                                onclick="onPress"></a-sxr-icon-label-button>
+        <a-sxr-button width="1.9" height="0.42" value="Pill toggle" radius="0.21" toggle="true"></a-sxr-button>
+      </a-sxr-flex-container>
+
+      <!-- light card: toggles, radios and checkboxes default to dark text -->
+      <a-sxr-flex-container flex-direction="column" justify-content="center"
+                            align-items="flexStart" item-padding="0.06"
+                            opacity="1" width="2.4" height="2.8"
+                            panel-color="#F1F5F9" panel-rounded="0.1"
+                            font-color="#161618" position="1.3 0 0">
+        <a-sxr-label value="Choices" font-size="0.12" height="0.3" width="2.1"
+                     font-color="#161618" background-color="#F1F5F9" margin="0 0 0 0.15"></a-sxr-label>
+        <a-sxr-toggle width="2.1" height="0.36" value="Wi-Fi" margin="0 0 0 0.15"></a-sxr-toggle>
+        <a-sxr-toggle width="2.1" height="0.36" value="Bluetooth (disabled)" disabled="true" margin="0 0 0 0.15"></a-sxr-toggle>
+        <a-sxr-radio group="quality" checked="true" value="Low quality"
+                     width="2.1" height="0.34" handle-color="#202127" margin="0 0 0 0.15"></a-sxr-radio>
+        <a-sxr-radio group="quality" value="High quality"
+                     width="2.1" height="0.34" handle-color="#202127" margin="0 0 0 0.15"></a-sxr-radio>
+        <a-sxr-checkbox value="Remember me" width="2.1" height="0.34" margin="0 0 0 0.15"></a-sxr-checkbox>
+      </a-sxr-flex-container>
     </a-entity>
-
-    <a-entity id="leftHand" laser-controls="hand: left"
-              raycaster="objects: [sxr-interactable]"></a-entity>
-    <a-entity id="rightHand" laser-controls="hand: right"
-              raycaster="objects: [sxr-interactable]"></a-entity>
-
-    <a-sxr-label id="readout" value="ready" width="3" height="0.4"
-                 position="0 1.9 -2.6" font-size="0.12"></a-sxr-label>
-
-    <a-sxr-flex-container flex-direction="column" justify-content="center"
-                          align-items="center" item-padding="0.08"
-                          opacity="1" width="2.2" height="2.4"
-                          panel-color="#202127" panel-rounded="0.08"
-                          position="-0.9 1.4 -2.6">
-      <a-sxr-label value="Buttons" font-size="0.1" height="0.3" width="1.6"></a-sxr-label>
-      <a-sxr-button width="1.6" height="0.4" value="Rounded button" radius="0.1"
-                    onclick="onPress" key="b" background-color="#202127"></a-sxr-button>
-      <a-sxr-icon-button width="0.4" height="0.4" icon="cog-6-tooth"
-                         icon-active="check" onclick="onPress"></a-sxr-icon-button>
-      <a-sxr-icon-label-button width="1.6" height="0.4" icon="sparkles"
-                              value="Generate" font-size="0.09"
-                              onclick="onPress"></a-sxr-icon-label-button>
-      <a-sxr-button width="1.6" height="0.4" value="Pill toggle" radius="0.2" toggle="true"
-                    toggle-state="false" onclick="onToggle"></a-sxr-button>
-    </a-sxr-flex-container>
-
-    <a-sxr-flex-container flex-direction="column" justify-content="center"
-                          align-items="center" item-padding="0.08"
-                          opacity="1" width="2.2" height="2.4"
-                          panel-color="#202127" panel-rounded="0.08"
-                          position="0.9 1.4 -2.6">
-      <a-sxr-label value="Choices" font-size="0.1" height="0.3" width="1.6"></a-sxr-label>
-      <a-sxr-toggle width="1.2" height="0.36" value="Wi-Fi"
-                    onclick="onNamed"></a-sxr-toggle>
-      <a-sxr-toggle width="1.2" height="0.36" value="Bluetooth"
-                    active="false" onclick="onNamed"></a-sxr-toggle>
-      <a-sxr-radio group="quality" checked="true" value="Low"
-                   width="1.2" height="0.34" onclick="onRadio"></a-sxr-radio>
-      <a-sxr-radio group="quality" value="High"
-                   width="1.2" height="0.34" onclick="onRadio"></a-sxr-radio>
-    </a-sxr-flex-container>
   </a-scene>
 
-  <div class="hint">Click, Tab + Enter, or use the shortcuts <b>b</b> and the arrow keys. Try the VR button for controllers.</div>
+  <div class="hint">Click or Tab + Enter / Space. Shortcut <b>b</b> presses “Rounded button”; arrow keys move between radios.</div>
 
   <script>
-    const readout = () => document.getElementById('readout')
-    const say = (msg) => readout().setAttribute('value', msg)
-
-    function onPress() { say('button activated') }
-    function onToggle(event) {
-      const btn = event.currentTarget || event.target
-      say('toggle: ' + (btn.getAttribute('toggle-state') === 'true' ? 'on' : 'off'))
-    }
-    function onNamed(event) {
+    const say = (msg) => document.getElementById('readout').setAttribute('value', msg)
+    function onPress(event) {
       const el = event.currentTarget || event.target
-      say(el.getAttribute('value') + ': ' + (el.getAttribute('checked') === 'true' ? 'on' : 'off'))
+      say((el.getAttribute('value') || el.getAttribute('icon')) + ' pressed')
     }
-    function onRadio(event) {
-      const el = event.currentTarget || event.target
-      say('quality: ' + el.getAttribute('value'))
-    }
+    // every widget reports user changes through a bubbling `change` event
+    document.querySelector('a-scene').addEventListener('change', (event) => {
+      const el = event.target
+      const d = event.detail || {}
+      if ('toggleState' in d) { say((el.getAttribute('value') || el.getAttribute('icon')) + ': ' + (d.toggleState ? 'on' : 'off')) }
+      else if (d.group) { say(d.group + ': ' + d.value) }
+      else if ('checked' in d) { say(d.value + ': ' + (d.checked ? 'on' : 'off')) }
+    })
   </script>
 </body>
 </html>

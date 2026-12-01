@@ -8,6 +8,7 @@ AFRAME.registerComponent('sxr-toggle', {
         toggle: {type: 'boolean', default: false},
         toggleState: {type: 'boolean', default: false},
         active: {type: 'boolean', default: true },
+        disabled: {type: 'boolean', default: false},
         checked: {type: 'boolean', default: false },
         borderWidth: {type: 'number', default: 1 },
         fontSize: {type: 'number', default: 0.2},
@@ -34,16 +35,16 @@ AFRAME.registerComponent('sxr-toggle', {
 
         this.setText(data.value);
 
-        this.updateToggle(data.active);
+        SXR.syncDisabledVisuals(this);
 
         this._onMouseEnter = function() {
-            if (!data.active) { return; }
+            if (SXR.isDisabled(component)) { return; }
             component.toggleHandle.removeAttribute('animation__leave');
             component.toggleHandle.setAttribute('animation__enter', `property: material.color; from: ${data.handleColor}; to:${data.hoverColor}; dur:200;`);
         };
         el.addEventListener('mouseenter', this._onMouseEnter);
         this._onMouseLeave = function() {
-            if (!data.active) { return; }
+            if (SXR.isDisabled(component)) { return; }
             component.toggleHandle.removeAttribute('animation__enter');
             component.toggleHandle.setAttribute('animation__leave', `property: material.color; from: ${data.hoverColor}; to:${data.handleColor}; dur:200; easing: easeOutQuad;`);
         };
@@ -59,8 +60,9 @@ AFRAME.registerComponent('sxr-toggle', {
         el.addEventListener("uncheck", this._onUncheck);
 
         this._onActivate = function (evt) {
-            if (!data.active) { return; }
+            if (SXR.isDisabled(component)) { return; }
             el.setAttribute('sxr-toggle', 'checked', String(!data.checked));
+            el.emit('change', {checked: data.checked, value: data.value});
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
             if (clickActionFunction) clickActionFunction(evt);
         };
@@ -89,7 +91,7 @@ AFRAME.registerComponent('sxr-toggle', {
         el.setAttribute('tabindex', '0');
         el.setAttribute('aria-label', data.value);
         el.setAttribute('aria-checked', String(data.checked));
-        el.setAttribute('aria-disabled', String(!data.active));
+        el.setAttribute('aria-disabled', String(SXR.isDisabled(this)));
 
     },
     _buildGeometry: function () {
@@ -150,6 +152,7 @@ AFRAME.registerComponent('sxr-toggle', {
             this.toggleTrack.setAttribute('rounded', 'color', this.data.activeColor);
         }
         this.setText(this.data.value);
+        SXR.syncDisabledVisuals(this);
     },
     update: function (oldData) {
         const data = this.data;
@@ -170,7 +173,7 @@ AFRAME.registerComponent('sxr-toggle', {
         if (hasOldData && data.checked !== oldData.checked && this.toggleTrack && this.toggleHandle) {
             this.applyCheckedVisuals(data.checked);
         }
-        this.updateToggle(data.active);
+        SXR.syncDisabledVisuals(this);
 
         if (hasOldData && data.checked !== oldData.checked) {
             el.setAttribute('aria-checked', String(data.checked));
@@ -184,6 +187,7 @@ AFRAME.registerComponent('sxr-toggle', {
     },
 
     remove: function () {
+        SXR.cancelDisabledVisuals(this);
         const el = this.el;
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
@@ -263,6 +267,7 @@ AFRAME.registerPrimitive( 'a-sxr-toggle', {
         'margin': 'sxr-item.margin',
         'on': 'sxr-toggle.on',
         'active': 'sxr-toggle.active',
+        'disabled': 'sxr-toggle.disabled',
         'checked': 'sxr-toggle.checked',
         'value': 'sxr-toggle.value',
         'font-color': 'sxr-toggle.fontColor',

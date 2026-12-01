@@ -3,6 +3,14 @@
 A radio button. Radios sharing a `group` name behave as a mutually exclusive
 set, and the group supports WAI-ARIA arrow-key navigation.
 
+## Preview
+
+<DemoWidget title="Radio configurations" src="/demo/preview.html?c=radio" height="380" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-radio Component
 #### Properties
 
@@ -23,6 +31,9 @@ set, and the group supports WAI-ARIA arrow-key navigation.
 | active-color     | Background color when radio button is pressed down        | #2563EB        |
 | radiosizecoef    | Scale factor for the radio circle size                    | 1              |
 | key              | Textual shortcut key that activates the widget (e.g. 'e') |            |
+| disabled         | Disables the widget (same as `active="false"`) | false |
+| onclick          | Name of a global function called on activation |  |
+| onhover          | Name of a global function called on hover |  |
 | key-code         | Legacy numeric shortcut key (e.g. 32 for Space)        | -1            |
 | width            | Width of radio button                                     | 1              |
 | height           | Height of radio button                                    | 1              |
@@ -42,7 +53,9 @@ set, and the group supports WAI-ARIA arrow-key navigation.
 ## Groups
 
 Give radios the same `group` value to make them mutually exclusive — selecting
-one automatically unchecks its siblings.
+one automatically unchecks the others. Like HTML radios sharing a `name`,
+groups span the **whole scene**, so radios of one group may live in different
+panels.
 
 ```html
 <a-sxr-flex-container flex-direction="column" item-padding="0.1" opacity="1"
@@ -62,4 +75,16 @@ one automatically unchecks its siblings.
 | `←` `→` | Move selection through the group |
 
 `aria-checked` reflects the selected state, and selection is animated.
-`active="false"` disables the radio.
+`disabled="true"` (or `active="false"`) disables the radio; disabled radios
+are skipped by arrow-key navigation.
+
+## Events
+
+The newly selected radio emits `change` with `{ checked: true, value, group }`:
+
+```js
+document.querySelector('a-scene').addEventListener('change', (event) => {
+  if (event.detail.group === 'quality') setQuality(event.detail.value)
+})
+```
+

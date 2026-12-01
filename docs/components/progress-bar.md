@@ -2,6 +2,12 @@
 
 A linear progress bar. Set `percent` from `0.0` to `1.0`.
 
+## Preview
+
+<DemoWidget title="Progress bar configurations" src="/demo/preview.html?c=progress-bar" height="360" />
+
+Each tile is captioned with the attributes it sets.
+
 ### a-sxr-progress-bar Component
 #### Properties
 
@@ -25,8 +31,8 @@ A linear progress bar. Set `percent` from `0.0` to `1.0`.
 ```
 
 ::: tip Primitive name
-The component is `sxr-progress-bar` but the primitive is `a-sxr-progressbar`
-(no hyphen between progress and bar).
+Both `<a-sxr-progress-bar>` and the original `<a-sxr-progressbar>` work. The
+underlying component is `sxr-progressbar`.
 :::
 
 ## Updating progress

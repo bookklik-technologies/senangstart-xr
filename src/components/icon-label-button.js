@@ -4,6 +4,7 @@ AFRAME.registerComponent('sxr-icon-label-button', {
     dependencies: ['sxr-item', 'sxr-interactable'],
     schema: {
         on: {default: 'click'},
+        disabled: {type: 'boolean', default: false},
         toggle: {type: 'boolean', default: false},
         toggleState: {type: 'boolean', default: false},
         icon: {type: 'string', default: 'check'},
@@ -56,6 +57,7 @@ AFRAME.registerComponent('sxr-icon-label-button', {
         if(data.value !== ''){ this.setText(data.value) }
 
         this._onMouseEnter = function() {
+            if (SXR.isDisabled(component)) { return; }
             component.buttonEntity.removeAttribute('animation__leave');
             if (!(data.toggle)) {
                 component.buttonEntity.setAttribute('animation__enter', `property: material.color; from: ${data.backgroundColor}; to:${data.hoverColor}; dur:200;`);
@@ -63,6 +65,7 @@ AFRAME.registerComponent('sxr-icon-label-button', {
         };
         el.addEventListener('mouseenter', this._onMouseEnter);
         this._onMouseLeave = function() {
+            if (SXR.isDisabled(component)) { return; }
             if (!(data.toggle)) {
                 component.buttonEntity.removeAttribute('animation__click');
                 component.buttonEntity.setAttribute('animation__leave', `property: material.color; from: ${data.hoverColor}; to:${data.backgroundColor}; dur:200; easing: easeOutQuad;`);
@@ -71,10 +74,12 @@ AFRAME.registerComponent('sxr-icon-label-button', {
         };
         el.addEventListener('mouseleave', this._onMouseLeave);
         this._onClick = function(event) {
+            if (SXR.isDisabled(component)) { return; }
             if (!(data.toggle)) { // if not toggling flashing active state
                 component.buttonEntity.setAttribute('animation__click', `property: material.color; from: ${data.activeColor}; to:${data.backgroundColor}; dur:400; easing: easeOutQuad;`);
             }else{
                 component.setActiveState(!data.toggleState);
+                el.emit('change', {toggleState: data.toggleState});
             }
 
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
@@ -132,6 +137,7 @@ AFRAME.registerComponent('sxr-icon-label-button', {
             this.setText(this.data.value);
         }
 
+        SXR.syncDisabledVisuals(this);
     },
     _resize: function () {
         this.guiItem = SXR.getItem(this.el);
@@ -141,8 +147,10 @@ AFRAME.registerComponent('sxr-icon-label-button', {
         this.buttonEntity.setAttribute('geometry', {primitive: 'box', width: Math.max(0.001, width - 0.025), height: Math.max(0.001, height - 0.025), depth: 0.04});
         this.setIcon(this.getIconName());
         this.setText(this.data.value);
+        SXR.syncDisabledVisuals(this);
     },
     remove: function () {
+        SXR.cancelDisabledVisuals(this);
         const el = this.el;
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
@@ -242,6 +250,7 @@ AFRAME.registerPrimitive( 'a-sxr-icon-label-button', {
         'margin': 'sxr-item.margin',
         //gui button specific
         'on': 'sxr-icon-label-button.on',
+        'disabled': 'sxr-icon-label-button.disabled',
         'font-color': 'sxr-icon-label-button.fontColor',
         'font-family': 'sxr-icon-label-button.fontFamily',
         'font-size': 'sxr-icon-label-button.fontSize',

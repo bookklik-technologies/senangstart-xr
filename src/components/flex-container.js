@@ -27,6 +27,18 @@ const inheritedStyleAttributes = {
 
 const inheritedStyles = new WeakMap();
 
+// Children hidden with visible="false" take no space in the layout (like
+// CSS display: none); children without sxr-item are ignored entirely.
+const getLayoutItem = function (childElement) {
+    const childGuiItem = childElement.getAttribute ? childElement.getAttribute('sxr-item') : null;
+    if (!childGuiItem) { return null; }
+    if (childElement.getAttribute('visible') === false) { return null; }
+    return childGuiItem;
+};
+
+// componentchanged names that require a relayout
+const LAYOUT_COMPONENTS = {'sxr-item': true, visible: true};
+
 const applyInheritedStyles = function(childElement, childGuiItem, styles) {
     if (!styles) return;
 
@@ -76,12 +88,22 @@ const DIRECTION_ALIASES = {
     row: 'row',
     column: 'column',
 };
+const WRAP_ALIASES = {
+    nowrap: 'nowrap',
+    wrap: 'wrap',
+};
 const JUSTIFY_ALIASES = {
     flexstart: 'flexStart',
     start: 'flexStart',
     center: 'center',
     flexend: 'flexEnd',
     end: 'flexEnd',
+    spacebetween: 'spaceBetween',
+    between: 'spaceBetween',
+    spacearound: 'spaceAround',
+    around: 'spaceAround',
+    spaceevenly: 'spaceEvenly',
+    evenly: 'spaceEvenly',
 };
 const ALIGN_ALIASES = {
     flexstart: 'flexStart',
@@ -95,6 +117,7 @@ AFRAME.registerComponent('sxr-flex-container', {
     dependencies: ['sxr-item'],
     schema: {
         flexDirection: { type: 'string', default: 'row' },
+        flexWrap: { type: 'string', default: 'nowrap' },
         justifyContent: { type: 'string', default: 'flexStart' },
         alignItems: { type: 'string', default: 'flexStart' },
         itemPadding: { type: 'number', default: 0.0 },
@@ -157,7 +180,7 @@ AFRAME.registerComponent('sxr-flex-container', {
     update: function (oldData) {
         const hasOld = oldData && Object.keys(oldData).length > 0;
         if (!hasOld) { return; }
-        const layoutKeys = ['flexDirection', 'justifyContent', 'alignItems', 'itemPadding', 'isTopContainer', 'panelColor', 'panelRounded', 'opacity', ...Object.keys(inheritedStyleAttributes)];
+        const layoutKeys = ['flexDirection', 'flexWrap', 'justifyContent', 'alignItems', 'itemPadding', 'isTopContainer', 'panelColor', 'panelRounded', 'opacity', ...Object.keys(inheritedStyleAttributes)];
         const changed = layoutKeys.some(function (key) { return oldData[key] !== this.data[key]; }, this)
             || JSON.stringify(oldData.styles) !== JSON.stringify(this.data.styles);
         if (changed) {
@@ -244,7 +267,7 @@ AFRAME.registerComponent('sxr-flex-container', {
             this.children.forEach(child => {
                 if (this._childWatchers.has(child)) return;
                 const handler = evt => {
-                    if (evt.detail && evt.detail.name === 'sxr-item') this._scheduleLayout([], true);
+                    if (evt.detail && LAYOUT_COMPONENTS[evt.detail.name]) this._scheduleLayout([], true);
                 };
                 child.addEventListener('componentchanged', handler);
                 this._childWatchers.set(child, handler);
@@ -252,107 +275,129 @@ AFRAME.registerComponent('sxr-flex-container', {
         }
 
         const isRow = flexDirection === 'row';
-        // group extent along the main axis, including inter-child spacing
-        let groupExtent = 0;
-        let visibleChildren = 0;
+        const wrap = normalizeFlexValue(this.data.flexWrap, WRAP_ALIASES, 'nowrap') === 'wrap';
+        const mainExtent = isRow ? containerGuiItem.width : containerGuiItem.height;
+        const crossExtent = isRow ? containerGuiItem.height : containerGuiItem.width;
+
+        // Measure every laid-out child in main/cross terms. Row: main runs
+        // left->right (margins w/y), cross runs top->bottom (margins x/z).
+        // Column: main runs top->bottom (x/z), cross runs left->right (w/y).
+        const items = [];
         this.children.forEach(function (childElement) {
-            const childGuiItem = childElement.getAttribute("sxr-item");
+            const childGuiItem = getLayoutItem(childElement);
             if (!childGuiItem) { return; }
-            const extent = isRow ? childGuiItem.width : childGuiItem.height;
-            const marginStart = isRow ? childGuiItem.margin.w : childGuiItem.margin.x;
-            const marginEnd = isRow ? childGuiItem.margin.y : childGuiItem.margin.z;
-            groupExtent += marginStart + extent + marginEnd;
-            visibleChildren += 1;
+            const margin = childGuiItem.margin || {x: 0, y: 0, z: 0, w: 0};
+            const size = isRow ? childGuiItem.width : childGuiItem.height;
+            const crossSize = isRow ? childGuiItem.height : childGuiItem.width;
+            const mainStartMargin = isRow ? margin.w : margin.x;
+            const mainEndMargin = isRow ? margin.y : margin.z;
+            const crossStartMargin = isRow ? margin.x : margin.w;
+            const crossEndMargin = isRow ? margin.z : margin.y;
+            items.push({
+                childElement, childGuiItem, size, crossSize,
+                mainStartMargin, crossStartMargin, crossEndMargin,
+                outer: mainStartMargin + size + mainEndMargin,
+                crossOuter: crossStartMargin + crossSize + crossEndMargin,
+            });
         });
-        if (visibleChildren > 1) {
-            groupExtent += itemPadding * (visibleChildren - 1);
-        }
 
-        // coordinate system is 0, 0 in the top left
-        let cursorX = 0;
-        let cursorY = 0;
-        if (isRow) {
-            // first figure out cursor position on main X axis
-            if (justifyContent === 'flexStart') {
-                cursorX = 0;
-            } else if (justifyContent === 'center') {
-                cursorX = (containerGuiItem.width - groupExtent)*0.5;
-            } else if (justifyContent === 'flexEnd') {
-                cursorX = containerGuiItem.width - groupExtent;
+        // Break into lines. Without wrapping there is a single line whose
+        // cross box is the whole container; with flex-wrap="wrap" children
+        // flow onto a new line once the next one would overflow, and lines
+        // stack from the cross-axis start, separated by item-padding.
+        const lines = [];
+        let current = null;
+        items.forEach(function (item) {
+            const needsBreak = wrap && current && current.items.length > 0 &&
+                current.extent + itemPadding + item.outer > mainExtent + 1e-9;
+            if (!current || needsBreak) {
+                current = {items: [], extent: 0, cross: 0};
+                lines.push(current);
             }
-            // cross-axis (Y) alignment is applied per child in the layout loop below
-        } else {
-            // first figure out cursor position on main Y axis
-            if (justifyContent === 'flexStart') {
-                cursorY = 0;
-            } else if (justifyContent === 'center') {
-                cursorY = (containerGuiItem.height - groupExtent)*0.5;
+            current.extent += (current.items.length ? itemPadding : 0) + item.outer;
+            current.cross = Math.max(current.cross, item.crossOuter);
+            current.items.push(item);
+        });
+        let lineStart = 0;
+        lines.forEach(function (line) {
+            line.crossStart = lineStart;
+            if (!wrap) { line.cross = crossExtent; }
+            lineStart += line.cross + itemPadding;
+        });
+
+        // Free space along the main axis positions each line (start/center/
+        // end) or is distributed between its children (space-between/around/
+        // evenly, as in CSS flexbox; with no free space, space-between packs
+        // at the start and space-around/evenly center the line).
+        const distribute = function (line) {
+            const count = line.items.length;
+            const freeSpace = mainExtent - line.extent;
+            let mainStart = 0;
+            let extraGap = 0;
+            if (justifyContent === 'center') {
+                mainStart = freeSpace * 0.5;
             } else if (justifyContent === 'flexEnd') {
-                cursorY = containerGuiItem.height - groupExtent;
+                mainStart = freeSpace;
+            } else if (justifyContent === 'spaceBetween') {
+                if (count > 1 && freeSpace > 0) { extraGap = freeSpace / (count - 1); }
+            } else if (justifyContent === 'spaceAround') {
+                if (freeSpace > 0) {
+                    extraGap = freeSpace / count;
+                    mainStart = extraGap * 0.5;
+                } else {
+                    mainStart = freeSpace * 0.5;
+                }
+            } else if (justifyContent === 'spaceEvenly') {
+                if (freeSpace > 0) {
+                    extraGap = freeSpace / (count + 1);
+                    mainStart = extraGap;
+                } else {
+                    mainStart = freeSpace * 0.5;
+                }
             }
-            // cross-axis (X) alignment is applied per child in the layout loop below
-        }
+            return {mainStart, gap: itemPadding + extraGap};
+        };
 
-        // now that cursor positions are determined, loop through and lay out items
-        let laidOutIndex = 0;
-        for (let i = 0; i < this.children.length; i++) {
-            const childElement = this.children[i];
-            let childPositionX = 0;
-            let childPositionY = 0;
-            const childPositionZ = 0.01;
-            const childGuiItem = childElement.getAttribute("sxr-item");
-
-            // now get object position in aframe container cordinates (0, 0 is center)
-            if (childGuiItem) {
-                const childIndex = laidOutIndex;
-                laidOutIndex += 1;
+        lines.forEach(function (line) {
+            const spacing = distribute(line);
+            let cursor = spacing.mainStart;
+            line.items.forEach(function (item) {
+                const childElement = item.childElement;
+                const childGuiItem = item.childGuiItem;
                 applyInheritedStyles(childElement, childGuiItem, styles);
 
-                const marginStart = isRow ? childGuiItem.margin.w : childGuiItem.margin.x;
-                const marginEnd = isRow ? childGuiItem.margin.y : childGuiItem.margin.z;
-                const childExtent = isRow ? childGuiItem.width : childGuiItem.height;
-
-                if (isRow) {
-                    if (alignItems === 'center') {
-                        childPositionY = 0; // child position is always 0 for center vertical alignment
-                    } else if (alignItems === 'flexStart') {
-                        childPositionY = containerGuiItem.height * 0.5 - childGuiItem.margin.x - childGuiItem.height * 0.5;
-                    } else if (alignItems === 'flexEnd') {
-                        childPositionY = -containerGuiItem.height * 0.5 + childGuiItem.margin.z + childGuiItem.height * 0.5;
-                    }
-                    childPositionX = -containerGuiItem.width*0.5 + cursorX + childGuiItem.margin.w + childGuiItem.width * 0.5
-                    // spacing after each child except the last
-                    cursorX = cursorX + childGuiItem.margin.w + childGuiItem.width + childGuiItem.margin.y;
-                    if (childIndex < visibleChildren - 1) {
-                        cursorX += itemPadding;
-                    }
+                // centers measured from the container's top-left corner
+                const mainCenter = cursor + item.mainStartMargin + item.size * 0.5;
+                cursor += item.outer + spacing.gap;
+                let crossCenter;
+                if (alignItems === 'center') {
+                    crossCenter = line.crossStart + line.cross * 0.5;
+                } else if (alignItems === 'flexEnd') {
+                    crossCenter = line.crossStart + line.cross - item.crossEndMargin - item.crossSize * 0.5;
                 } else {
-                    if (alignItems === 'center') {
-                        childPositionX = 0; // child position is always 0 to center
-                    } else if (alignItems === 'flexStart') {
-                        childPositionX = -containerGuiItem.width*0.5 + childGuiItem.margin.w + childGuiItem.width * 0.5;
-                    } else if (alignItems === 'flexEnd') {
-                        childPositionX = containerGuiItem.width*0.5 - childGuiItem.margin.y - childGuiItem.width * 0.5;
-                    }
-                    childPositionY = containerGuiItem.height*0.5 - cursorY - childGuiItem.margin.x - childGuiItem.height * 0.5
-                    cursorY = cursorY + marginStart + childExtent + marginEnd;
-                    if (childIndex < visibleChildren - 1) {
-                        cursorY += itemPadding;
-                    }
+                    crossCenter = line.crossStart + item.crossStartMargin + item.crossSize * 0.5;
                 }
-                childElement.setAttribute('position', `${childPositionX} ${childPositionY} ${childPositionZ}`)
+
+                // convert to A-Frame container coordinates (0, 0 is center)
+                const childPositionX = isRow
+                    ? -containerGuiItem.width * 0.5 + mainCenter
+                    : -containerGuiItem.width * 0.5 + crossCenter;
+                const childPositionY = isRow
+                    ? containerGuiItem.height * 0.5 - crossCenter
+                    : containerGuiItem.height * 0.5 - mainCenter;
+                childElement.setAttribute('position', `${childPositionX} ${childPositionY} 0.01`);
                 // only give anonymous children a hit-plane; widget-owned
                 // geometry (button/toggle/... planes) must not be replaced
                 if (childGuiItem.type !== 'label' && !childElement.getAttribute('geometry')) {
-                    childElement.setAttribute('geometry', `primitive: plane; height: ${childGuiItem.height}; width: ${childGuiItem.width};`)
+                    childElement.setAttribute('geometry', `primitive: plane; height: ${childGuiItem.height}; width: ${childGuiItem.width};`);
                 }
 
-                const childFlexContainer = childElement.components['sxr-flex-container']
+                const childFlexContainer = childElement.components && childElement.components['sxr-flex-container'];
                 if (childFlexContainer) {
                     childFlexContainer.setBackground();
                 }
-            }
-        }
+            });
+        });
 
     },
     remove: function () {
@@ -402,6 +447,7 @@ AFRAME.registerComponent('sxr-flex-container', {
             panelBackground.setAttribute('position', this.el.getAttribute("position").x + ' ' + this.el.getAttribute("position").y + ' ' + (this.el.getAttribute("position").z - 0.0125));
             panelBackground.setAttribute('rotation', this.el.getAttribute("rotation").x + ' ' + this.el.getAttribute("rotation").y + ' ' + this.el.getAttribute("rotation").z);
             if (!this.panelBackground) {
+                if (!this.el.parentNode) { return; }
                 this.el.parentNode.insertBefore(panelBackground, this.el);
                 this.panelBackground = panelBackground;
             }
@@ -424,6 +470,7 @@ AFRAME.registerPrimitive( 'a-sxr-flex-container', {
         'height': 'sxr-item.height',
         'margin': 'sxr-item.margin',
         'flex-direction': 'sxr-flex-container.flexDirection',
+        'flex-wrap': 'sxr-flex-container.flexWrap',
         'justify-content': 'sxr-flex-container.justifyContent',
         'align-items': 'sxr-flex-container.alignItems',
         'item-padding': 'sxr-flex-container.itemPadding',

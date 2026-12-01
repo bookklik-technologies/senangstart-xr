@@ -139,4 +139,21 @@ describe('native editing opt-in (a-sxr-input)', () => {
     expect(instance.nativeField).toBeNull();
     instance.remove();
   });
+
+  test('disabled input ignores activation and closes an open native field', () => {
+    const {el, instance, listeners} = initInput(inputData({disabled: true}));
+    listeners.click[0]({});
+    expect(instance.nativeField).toBeFalsy();
+    expect(el.attributes['aria-disabled']).toBe('true');
+
+    el.setAttribute('sxr-input', 'disabled', false);
+    listeners.click[0]({});
+    const field = instance.nativeField;
+    expect(field).toBeTruthy();
+
+    el.setAttribute('sxr-input', 'disabled', true);
+    expect(instance.nativeField).toBeNull();
+    expect(field.isConnected).toBe(false);
+    instance.remove();
+  });
 });

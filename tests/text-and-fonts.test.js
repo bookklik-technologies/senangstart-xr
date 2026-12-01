@@ -77,9 +77,20 @@ describe('SXR text renderer + fonts', () => {
 
     expect(entity._sxrTextState).toBeDefined();
     expect(entity._sxrTextTexture).toBeInstanceOf(global.THREE.CanvasTexture);
-    // pixel ratio 128: width 2 -> 256px canvas, height 1 -> 128px canvas
-    expect(entity._sxrTextState.canvas.width).toBe(256);
-    expect(entity._sxrTextState.canvas.height).toBe(128);
+    // 256 px per metre on both axes: a 2 x 1 plane -> 512 x 256 canvas
+    expect(entity._sxrTextState.canvas.width).toBe(512);
+    expect(entity._sxrTextState.canvas.height).toBe(256);
+  });
+
+  test.each([
+    [1.9, 0.33], [2.2, 0.42], [1.2, 0.3], [0.5, 0.5], [5, 0.36], [0.4, 1.6], [12, 0.2], [0.05, 0.02],
+  ])('text canvas keeps the %s x %s plane proportions (no stretched glyphs)', (width, height) => {
+    const {canvas} = window.SXR.createTextEntity(makeOptions({width, height}))._sxrTextState;
+    // same pixels-per-metre horizontally and vertically, within rounding
+    const horizontal = canvas.width / width;
+    const vertical = canvas.height / height;
+    expect(Math.abs(horizontal - vertical) / vertical).toBeLessThan(0.02);
+    expect(Math.max(canvas.width, canvas.height)).toBeLessThanOrEqual(2048);
   });
 
   test('redrawTextEntity reuses the same canvas and texture', () => {

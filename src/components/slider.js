@@ -6,6 +6,7 @@ AFRAME.registerComponent('sxr-slider', {
         activeColor: {type: 'string', default: SXR.colors.primary},
         backgroundColor: {type: 'string', default: SXR.colors.onSurface},
         borderColor: {type: 'string', default: SXR.colors.neutral},
+        disabled: {type: 'boolean', default: false},
         handleColor: {type: 'string', default: SXR.colors.onSurface},
         handleInnerDepth: {type: 'number', default: 0.02 },
         handleInnerRadius: {type: 'number', default: 0.13 },
@@ -14,9 +15,12 @@ AFRAME.registerComponent('sxr-slider', {
         hoverColor: {type: 'string', default: SXR.colors.secondary},
         keyboardStep: {type: 'number', default: 0.05 },
         leftRightPadding: {type: 'number', default: 0.25 },
+        max: {type: 'number', default: 1 },
+        min: {type: 'number', default: 0 },
         percent: {type: 'number', default: 0.5 },
         sliderBarHeight: {type: 'number', default: 0.05 },
         sliderBarDepth: {type: 'number', default: 0.03 },
+        step: {type: 'number', default: 0 },
         topBottomPadding: {type: 'number', default: 0.125 },
     },
     init: function() {
@@ -41,6 +45,7 @@ AFRAME.registerComponent('sxr-slider', {
         };
         this._toLocal = toLocal;
         this._localPoint = localPoint;
+        this._dragPoint = new AFRAME.THREE.Vector3();
 
         el.setAttribute('geometry', `primitive: plane; height: ${guiItem.height}; width: ${guiItem.width};`);
         el.setAttribute('material', `shader: flat; opacity: 1;  color: ${data.backgroundColor}; side:front;`);
@@ -69,9 +74,10 @@ AFRAME.registerComponent('sxr-slider', {
         handle.setAttribute('position', `0 ${data.handleInnerDepth} 0`);
         handleContainer.appendChild(handle);
 
+        // render the bars/handle for a percent (clamped); no events
         const updateSlider = function(percent) {
             const sliderWidth = component.sliderWidth;
-            data.percent = Number.isFinite(Number(percent)) ? Math.min(1, Math.max(0, Number(percent))) : 0;
+            data.percent = SXR.clamp01(percent);
             const activeWidth = data.percent * sliderWidth;
             const inactiveWidth = sliderWidth - activeWidth;
             const leftEdge = -sliderWidth / 2;
@@ -82,13 +88,47 @@ AFRAME.registerComponent('sxr-slider', {
             sliderBar.setAttribute('geometry', `primitive: box; width: ${inactiveWidth}; height: ${data.sliderBarHeight}; depth: ${data.sliderBarDepth};`);
             sliderBar.setAttribute('position', `${handleX + inactiveWidth / 2} 0 ${data.sliderBarDepth - 0.01}`);
             handleContainer.setAttribute('position', `${handleX} 0 ${data.handleOuterDepth - 0.01}`);
-            el.setAttribute('aria-valuenow', `${data.percent}`);
+            component._syncAria();
         };
         this._updateSlider = updateSlider;
 
-        updateSlider(data.percent);
+        // user-driven value change: snap to step, persist through the
+        // component data (so later setAttribute calls compare against the
+        // real value), emit `input`, and `change` once the value is committed
+        const setPercent = function (rawPercent, source, commit) {
+            const resolved = SXR.resolveRangeValue(rawPercent, data.min, data.max, data.step);
+            const changed = resolved.percent !== data.percent;
+            if (changed) {
+                component._internalUpdate = true;
+                el.setAttribute('sxr-slider', 'percent', resolved.percent);
+                component._internalUpdate = false;
+                // setAttribute is synchronous in A-Frame; render directly when
+                // the update cycle did not run (e.g. before the entity loaded)
+                if (data.percent !== resolved.percent) { updateSlider(resolved.percent); }
+                el.emit('input', {percent: data.percent, value: component.getValue(), source: source});
+            }
+            if (commit) { commitValue(source); }
+        };
+        const commitValue = function (source) {
+            if (component._committedPercent === data.percent) { return; }
+            component._committedPercent = data.percent;
+            el.emit('change', {percent: data.percent, value: component.getValue(), source: source});
+        };
+        this._setPercent = setPercent;
+        this._commitValue = commitValue;
+
+        const percentFromPoint = function (point) {
+            const localCoordinates = toLocal(point);
+            const sliderBarWidth = component.sliderWidth || sliderWidth;
+            return (localCoordinates.x + (sliderBarWidth / 2)) / sliderBarWidth;
+        };
+        this._percentFromPoint = percentFromPoint;
+
+        updateSlider(SXR.resolveRangeValue(data.percent, data.min, data.max, data.step).percent);
+        this._committedPercent = data.percent;
 
         this._onMouseEnter = function () {
+            if (SXR.isDisabled(component)) { return; }
             handle.setAttribute('material', 'color', data.hoverColor);
         };
         el.addEventListener('mouseenter', this._onMouseEnter);
@@ -98,20 +138,27 @@ AFRAME.registerComponent('sxr-slider', {
         };
         el.addEventListener('mouseleave', this._onMouseLeave);
 
+        // drag: a cursor press starts tracking the pointer every frame until
+        // the cursor (or the window) reports the release
+        this._onMouseDown = function (evt) {
+            if (SXR.isDisabled(component)) { return; }
+            const detail = evt && evt.detail;
+            if (!detail || !detail.cursorEl || !detail.intersection) { return; }
+            component._endDrag(false);
+            component._dragCursor = detail.cursorEl;
+            detail.cursorEl.addEventListener('mouseup', component._onDragEnd);
+            window.addEventListener('pointerup', component._onDragEnd);
+            window.addEventListener('touchend', component._onDragEnd);
+            setPercent(percentFromPoint(detail.intersection.point), 'pointer', false);
+        };
+        el.addEventListener('mousedown', this._onMouseDown);
+        this._onDragEnd = function () { component._endDrag(true); };
+
         this._onClick = function (evt) {
             // keyboard-activated clicks (sxr-interactable) carry no intersection detail
             if (!evt.detail || !evt.detail.intersection) { return; }
-            const localCoordinates = toLocal(evt.detail.intersection.point);
-            const sliderBarWidth = component.sliderWidth || sliderWidth;
-            let percent;
-            if (localCoordinates.x <= (-sliderBarWidth / 2)) {
-                percent = 0;
-            } else if (localCoordinates.x >= (sliderBarWidth / 2)) {
-                percent = 1.0;
-            } else {
-                percent = (localCoordinates.x + (sliderBarWidth /2)) / sliderBarWidth;
-            }
-            updateSlider(percent);
+            if (SXR.isDisabled(component)) { return; }
+            setPercent(percentFromPoint(evt.detail.intersection.point), 'pointer', true);
             const guiInteractable = el.getAttribute("sxr-interactable");
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
             if (clickActionFunction) clickActionFunction(evt, data.percent);
@@ -124,19 +171,23 @@ AFRAME.registerComponent('sxr-slider', {
         // (event, percent).
         this._onKeyUp = function (event) {
             if (event.isComposing || event.keyCode === 229 || event.repeat) { return; }
+            if (SXR.isDisabled(component)) { return; }
+            const span = data.max - data.min;
+            // with a step set, arrows move exactly one step
+            const keyStep = data.step > 0 && span !== 0 ? data.step / Math.abs(span) : data.keyboardStep;
             let percent = null;
             if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-                percent = data.percent - data.keyboardStep;
+                percent = data.percent - keyStep;
             } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-                percent = data.percent + data.keyboardStep;
+                percent = data.percent + keyStep;
             } else if (event.key === 'Home') {
                 percent = 0;
             } else if (event.key === 'End') {
                 percent = 1;
             }
             if (percent === null) { return; }
-            event.preventDefault();
-            updateSlider(percent);
+            if (event.preventDefault) { event.preventDefault(); }
+            setPercent(percent, 'keyboard', true);
             const guiInteractable = el.getAttribute("sxr-interactable");
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
             if (clickActionFunction) clickActionFunction(event, data.percent);
@@ -151,11 +202,47 @@ AFRAME.registerComponent('sxr-slider', {
         //WAI ARIA Support
         el.setAttribute('role', 'slider');
         el.setAttribute('tabindex', '0');
-        el.setAttribute('aria-valuemin', '0');
-        el.setAttribute('aria-valuemax', '1');
-        el.setAttribute('aria-valuenow', `${data.percent}`);
         el.setAttribute('aria-orientation', 'horizontal');
+        this._syncAria();
+        if (data.disabled) { SXR.syncDisabledVisuals(this); }
 
+    },
+    // value in the [min, max] range for the current percent
+    getValue: function () {
+        const data = this.data;
+        return SXR.resolveRangeValue(data.percent, data.min, data.max, data.step).value;
+    },
+    // set the slider by range value (programmatic: emits no events)
+    setValue: function (value) {
+        const data = this.data;
+        const span = data.max - data.min;
+        const percent = span === 0 ? 0 : (Number(value) - data.min) / span;
+        this.el.setAttribute('sxr-slider', 'percent', SXR.resolveRangeValue(percent, data.min, data.max, data.step).percent);
+    },
+    _syncAria: function () {
+        const el = this.el;
+        const data = this.data;
+        const low = Math.min(data.min, data.max);
+        const high = Math.max(data.min, data.max);
+        el.setAttribute('aria-valuemin', `${low}`);
+        el.setAttribute('aria-valuemax', `${high}`);
+        // with the default 0..1 range the value equals the percent
+        el.setAttribute('aria-valuenow', `${data.min === 0 && data.max === 1 && !(data.step > 0) ? data.percent : this.getValue()}`);
+    },
+    tick: function () {
+        if (!this._dragCursor) { return; }
+        const point = SXR.getCursorPlanePoint(this._dragCursor, this.el, this._dragPoint);
+        if (!point) { return; }
+        this._setPercent(this._percentFromPoint(point), 'pointer', false);
+    },
+    _endDrag: function (commit) {
+        const cursorEl = this._dragCursor;
+        if (!cursorEl) { return; }
+        this._dragCursor = null;
+        cursorEl.removeEventListener('mouseup', this._onDragEnd);
+        window.removeEventListener('pointerup', this._onDragEnd);
+        window.removeEventListener('touchend', this._onDragEnd);
+        if (commit && this._commitValue) { this._commitValue('pointer'); }
     },
     _rebuild: function () {
         const el = this.el;
@@ -174,6 +261,7 @@ AFRAME.registerComponent('sxr-slider', {
         this.handle.setAttribute('geometry', {primitive: 'cylinder', radius: data.handleInnerRadius, height: data.handleInnerDepth});
         this.handle.setAttribute('position', `0 ${data.handleInnerDepth} 0`);
         if (this._updateSlider) { this._updateSlider(data.percent); }
+        SXR.syncDisabledVisuals(this);
     },
     update: function (oldData) {
         const data = this.data;
@@ -183,13 +271,21 @@ AFRAME.registerComponent('sxr-slider', {
         // `percent` is live: setAttribute after init moves the handle
         if (this._updateSlider && oldData && oldData.percent !== undefined && oldData.percent !== data.percent) {
             this._updateSlider(data.percent);
+            // programmatic changes become the new committed baseline
+            if (!this._internalUpdate) { this._committedPercent = data.percent; }
         }
-        // rebind nothing: click/keyboard listeners are event-name independent
+        if (oldData && oldData.disabled !== undefined && oldData.disabled !== data.disabled) {
+            if (data.disabled) { this._endDrag(false); }
+            SXR.syncDisabledVisuals(this);
+        }
     },
     remove: function () {
         const el = this.el;
+        this._endDrag(false);
+        SXR.cancelDisabledVisuals(this);
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
+        el.removeEventListener('mousedown', this._onMouseDown);
         el.removeEventListener('click', this._onClick);
         el.removeEventListener('keyup', this._onKeyUp);
         el.removeEventListener('componentchanged', this._onItemChanged);
@@ -213,6 +309,7 @@ AFRAME.registerPrimitive( 'a-sxr-slider', {
         'active-color': 'sxr-slider.activeColor',
         'background-color': 'sxr-slider.backgroundColor',
         'border-color': 'sxr-slider.borderColor',
+        'disabled': 'sxr-slider.disabled',
         'handle-color': 'sxr-slider.handleColor',
         'handle-inner-depth': 'sxr-slider.handleInnerDepth',
         'handle-inner-radius': 'sxr-slider.handleInnerRadius',
@@ -225,11 +322,14 @@ AFRAME.registerPrimitive( 'a-sxr-slider', {
         'key': 'sxr-interactable.key',
         'left-right-padding': 'sxr-slider.leftRightPadding',
         'margin': 'sxr-item.margin',
+        'max': 'sxr-slider.max',
+        'min': 'sxr-slider.min',
         'onclick': 'sxr-interactable.clickAction',
         'onhover': 'sxr-interactable.hoverAction',
         'percent': 'sxr-slider.percent',
         'slider-bar-depth': 'sxr-slider.sliderBarDepth',
         'slider-bar-height': 'sxr-slider.sliderBarHeight',
+        'step': 'sxr-slider.step',
         'top-bottom-padding': 'sxr-slider.topBottomPadding',
         'width': 'sxr-item.width',
     }

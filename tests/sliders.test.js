@@ -77,7 +77,7 @@ describe('sliders', () => {
       return null;
     });
 
-    components['sxr-slider'].init.call({el, data: sliderData({percent: 0.1})});
+    components['sxr-slider'].init.call({...components['sxr-slider'], el, data: sliderData({percent: 0.1})});
 
     expect(el.attributes.geometry).toContain('width: 2.95;');
     expect(el.attributes.geometry).toContain('height: 0.42;');
@@ -99,7 +99,7 @@ describe('sliders', () => {
       worldToLocal: jest.fn((_v) => ({x: 0.4})),
     };
 
-    components['sxr-slider'].init.call({el, data: sliderData({percent: 0.1})});
+    components['sxr-slider'].init.call({...components['sxr-slider'], el, data: sliderData({percent: 0.1})});
 
     const getWidth = (entity) => Number(entity.attributes.geometry.match(/width: ([^;]+)/)[1]);
     expect(getWidth(children[0]) + getWidth(children[1])).toBeCloseTo(2.45);
@@ -148,7 +148,7 @@ describe('sliders', () => {
       return null;
     });
 
-    components['sxr-slider'].init.call({el, data: sliderData()});
+    components['sxr-slider'].init.call({...components['sxr-slider'], el, data: sliderData()});
 
     expect(() => listeners.click({})).not.toThrow();
     expect(() => listeners.click({detail: {}})).not.toThrow();
@@ -171,7 +171,7 @@ describe('sliders', () => {
       worldToLocal: jest.fn((_v) => ({x: 0.4})),
     };
 
-    components['sxr-slider'].init.call({el, data: sliderData()});
+    components['sxr-slider'].init.call({...components['sxr-slider'], el, data: sliderData()});
     listeners.click({detail: {intersection: {point: {x: 0.4, y: 0, z: 0}}}});
 
     expect(clickAction).toHaveBeenCalledTimes(1);
@@ -302,7 +302,7 @@ describe('sliders', () => {
       sliderBarWidth: 0.08,
       topBottomPadding: 0.25,
     };
-    components['sxr-vertical-slider'].init.call({el, data});
+    components['sxr-vertical-slider'].init.call({...components['sxr-vertical-slider'], el, data});
 
     expect(() => listeners.click({})).not.toThrow();
     expect(() => listeners.click({detail: {}})).not.toThrow();

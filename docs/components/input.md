@@ -4,6 +4,14 @@ A text input field. By default the field is canvas-rendered and updated
 programmatically; opt-in native editing gives you a real keyboard with paste
 and IME support.
 
+## Preview
+
+<DemoWidget title="Input configurations" src="/demo/preview.html?c=input" height="380" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-input Component
 #### Properties
 
@@ -14,6 +22,7 @@ and IME support.
 | value              | Input text value                                      |                |
 | native-editing     | Opt-in: activation focuses a synchronized native text field; emits `input` on changes and `change` on commit | false |
 | key                | Textual shortcut key that activates the widget (e.g. 'e') |            |
+| disabled           | Disables the widget: ignores input, dims it and sets aria-disabled | false |
 | key-code           | Legacy numeric shortcut key (e.g. 32 for Space)       | -1            |
 | font-size          | Font size for input                                   | 0.2            |
 | font-family        | Font family for input                                 | Outfit-Regular.ttf |

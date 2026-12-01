@@ -3,6 +3,14 @@
 A switch with an animated track and handle. Exposes `role="switch"` and a
 `checked` state; a disabled widget ignores activation.
 
+## Preview
+
+<DemoWidget title="Toggle configurations" src="/demo/preview.html?c=toggle" height="380" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-toggle Component
 #### Properties
 
@@ -10,6 +18,9 @@ A switch with an animated track and handle. Exposes `role="switch"` and a
 | --------         | -------------------------------------------------------   | -------------- |
 | on               | Event that triggers onclick action                        | click          |
 | key              | Textual shortcut key that activates the widget (e.g. 'e') |                |
+| disabled         | Disables the widget (same as `active="false"`) | false |
+| onclick          | Name of a global function called on activation |  |
+| onhover          | Name of a global function called on hover |  |
 | key-code         | Legacy numeric shortcut key (e.g. 32 for Space)           | -1             |
 | checked          | Whether the toggle is on                                  | false          |
 | active           | Whether the toggle is enabled                             | true           |
@@ -54,4 +65,10 @@ the current state.
 ## Interaction
 
 Click, or focus and press `Enter` / `Space`, to flip the state. Disabled
-(`active="false"`) widgets ignore activation.
+(`disabled="true"` or `active="false"`) widgets ignore activation.
+
+Each user flip emits `change` with `{ checked, value }`:
+
+```js
+toggle.addEventListener('change', (event) => setWifi(event.detail.checked))
+```

@@ -2,6 +2,14 @@
 
 A button combining an icon and a text label.
 
+## Preview
+
+<DemoWidget title="Icon label button configurations" src="/demo/preview.html?c=icon-label-button" height="400" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-icon-label-button Component
 #### Properties
 
@@ -14,6 +22,9 @@ A button combining an icon and a text label.
 | icon-font-size   | Icon size for button                                   | 0.35          |
 | icon-occlusion   | Let scene geometry occlude the icon (opt-in depth test) | false        |
 | key              | Textual shortcut key that activates the widget (e.g. 'e') |            |
+| disabled         | Disables the widget: ignores input, dims it and sets aria-disabled | false |
+| onclick          | Name of a global function called on activation |  |
+| onhover          | Name of a global function called on hover |  |
 | key-code         | Legacy numeric shortcut key (e.g. 32 for Space)        | -1            |
 | font-color       | Text color for button label                            | #F1F5F9       |
 | value            | Text of button label                                   | ''            |

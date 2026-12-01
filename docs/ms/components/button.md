@@ -4,6 +4,14 @@ Butang standard dengan label teks. Menyokong animasi warna hover/aktif, mod suis
 
 <DemoWidget title="Butang dalam adegan langsung" src="/demo/controls.html" height="400" />
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi butang" src="/demo/preview.html?c=button" height="400" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya. Klik, seret, atau
+<kbd>Tab</kbd> ke widget dan gunakan papan kekunci — bar di bawah adegan
+memaparkan peristiwa yang dikeluarkan.
+
 ### Komponen a-sxr-button {#a-sxr-button-component}
 #### Sifat {#properties}
 
@@ -22,6 +30,9 @@ Butang standard dengan label teks. Menyokong animasi warna hover/aktif, mod suis
 | toggle             | Jika true, butang bertindak sebagai suis dengan keadaan hidup/mati | false         |
 | toggle-state       | Tetapkan keadaan hidup/mati butang suis | false         |
 | key                | Kekunci pintasan teks yang mengaktifkan widget (cth. 'e') |               |
+| disabled           | Melumpuhkan widget: mengabaikan input, memalapkannya dan menetapkan aria-disabled | false |
+| onclick            | Nama fungsi global yang dipanggil semasa pengaktifan |  |
+| onhover            | Nama fungsi global yang dipanggil semasa hover |  |
 | key-code           | Kekunci pintasan angka lama (cth. 32 untuk Space) | -1            |
 | width              | Lebar butang | 1             |
 | height             | Tinggi butang | 1             |
@@ -97,3 +108,5 @@ Tetapkan `toggle="true"` untuk menjadikan butang kekal hidup atau mati selepas d
 ```js
 button.setAttribute('toggle-state', 'true')
 ```
+
+Setiap tekanan pengguna pada butang suis mengeluarkan `change` dengan `{ toggleState }`.

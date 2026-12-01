@@ -2,6 +2,14 @@
 
 Suis dengan landasan dan pemegang beranimasi. Mendedahkan `role="switch"` dan keadaan `checked`; widget yang dinyahaktifkan mengabaikan pengaktifan.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi suis" src="/demo/preview.html?c=toggle" height="380" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya. Klik, seret, atau
+<kbd>Tab</kbd> ke widget dan gunakan papan kekunci — bar di bawah adegan
+memaparkan peristiwa yang dikeluarkan.
+
 ### Komponen a-sxr-toggle {#a-sxr-toggle-component}
 #### Sifat {#properties}
 
@@ -9,6 +17,9 @@ Suis dengan landasan dan pemegang beranimasi. Mendedahkan `role="switch"` dan ke
 | --------         | -------------------------------------------------------   | -------------- |
 | on               | Peristiwa yang mencetuskan tindakan onclick | click          |
 | key              | Kekunci pintasan teks yang mengaktifkan widget (cth. 'e') |                |
+| disabled         | Melumpuhkan widget (sama seperti `active="false"`) | false |
+| onclick          | Nama fungsi global yang dipanggil semasa pengaktifan |  |
+| onhover          | Nama fungsi global yang dipanggil semasa hover |  |
 | key-code         | Kekunci pintasan angka lama (cth. 32 untuk Space) | -1             |
 | checked          | Sama ada suis dihidupkan | false          |
 | active           | Sama ada suis diaktifkan | true           |
@@ -51,4 +62,10 @@ Suis dengan landasan dan pemegang beranimasi. Mendedahkan `role="switch"` dan ke
 
 ## Interaksi {#interaction}
 
-Klik, atau fokus dan tekan `Enter` / `Space`, untuk menukar keadaan. Widget yang dinyahaktifkan (`active="false"`) mengabaikan pengaktifan.
+Klik, atau fokus dan tekan `Enter` / `Space`, untuk menukar keadaan. Widget yang dinyahaktifkan (`disabled="true"` atau `active="false"`) mengabaikan pengaktifan.
+
+Setiap tukaran oleh pengguna mengeluarkan `change` dengan `{ checked, value }`:
+
+```js
+toggle.addEventListener('change', (event) => setWifi(event.detail.checked))
+```

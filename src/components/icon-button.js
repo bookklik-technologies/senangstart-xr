@@ -4,6 +4,7 @@ AFRAME.registerComponent('sxr-icon-button', {
     dependencies: ['sxr-item', 'sxr-interactable'],
     schema: {
         on: {default: 'click'},
+        disabled: {type: 'boolean', default: false},
         toggle: {type: 'boolean', default: false},
         toggleState: {type: 'boolean', default: false},
         icon: {type: 'string', default: 'check'},
@@ -50,6 +51,7 @@ AFRAME.registerComponent('sxr-icon-button', {
         this.setIcon(this.getIconName());
 
         this._onMouseEnter = function() {
+            if (SXR.isDisabled(component)) { return; }
             component.buttonEntity.removeAttribute('animation__leave');
             if (!(data.toggle)) {
                 component.buttonEntity.setAttribute('animation__enter', `property: material.color; from: ${data.backgroundColor}; to:${data.hoverColor}; dur:200;`);
@@ -57,6 +59,7 @@ AFRAME.registerComponent('sxr-icon-button', {
         };
         el.addEventListener('mouseenter', this._onMouseEnter);
         this._onMouseLeave = function() {
+            if (SXR.isDisabled(component)) { return; }
             if (!(data.toggle)) {
                 component.buttonEntity.removeAttribute('animation__click');
                 component.buttonEntity.setAttribute('animation__leave', `property: material.color; from: ${data.hoverColor}; to:${data.backgroundColor}; dur:200; easing: easeOutQuad;`);
@@ -65,10 +68,12 @@ AFRAME.registerComponent('sxr-icon-button', {
         };
         el.addEventListener('mouseleave', this._onMouseLeave);
         this._onClick = function(event) {
+            if (SXR.isDisabled(component)) { return; }
             if (!(data.toggle)) { // if not toggling flashing active state
                 component.buttonEntity.setAttribute('animation__click', `property: material.color; from: ${data.activeColor}; to:${data.backgroundColor}; dur:400; easing: easeOutQuad;`);
             }else{
                 component.setActiveState(!data.toggleState);
+                el.emit('change', {toggleState: data.toggleState});
             }
 
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
@@ -117,6 +122,7 @@ AFRAME.registerComponent('sxr-icon-button', {
                 this.setIcon(this.getIconName());
             }
         }
+        SXR.syncDisabledVisuals(this);
     },
     _resize: function () {
         this.guiItem = SXR.getItem(this.el);
@@ -125,8 +131,10 @@ AFRAME.registerComponent('sxr-icon-button', {
         this.buttonContainer.setAttribute('geometry', {primitive: 'cylinder', radius: height / 2, height: 0.02});
         this.buttonEntity.setAttribute('geometry', {primitive: 'cylinder', radius: height / 2.05, height: 0.04});
         this.setIcon(this.getIconName());
+        SXR.syncDisabledVisuals(this);
     },
     remove: function () {
+        SXR.cancelDisabledVisuals(this);
         const el = this.el;
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
@@ -195,6 +203,7 @@ AFRAME.registerPrimitive( 'a-sxr-icon-button', {
         'margin': 'sxr-item.margin',
         //gui button specific
         'on': 'sxr-icon-button.on',
+        'disabled': 'sxr-icon-button.disabled',
         'font-color': 'sxr-icon-button.fontColor',
         'border-color': 'sxr-icon-button.borderColor',
         'background-color': 'sxr-icon-button.backgroundColor',

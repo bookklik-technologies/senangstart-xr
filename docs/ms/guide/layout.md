@@ -27,9 +27,45 @@ Nilai lalai `opacity` bekas ialah `0.0`, jadi bekas yang baru ditambah tidak kel
 | Sifat | Tujuan |
 | --- | --- |
 | `flex-direction` | Paksi utama: `row` atau `column` |
-| `justify-content` | Pembahagian sepanjang paksi utama: `flexStart`, `center`, `flexEnd` |
+| `justify-content` | Pembahagian sepanjang paksi utama: `flexStart`, `center`, `flexEnd`, `spaceBetween`, `spaceAround`, `spaceEvenly` |
 | `align-items` | Pembahagian sepanjang paksi silang (berserenjang dengan `justify-content`) |
 | `item-padding` | Jarak antara anak |
+
+Nilai menerima camelCase (`spaceBetween`) dan kebab-case CSS
+(`space-between`). Mod `space-*` membahagikan ruang kosong antara anak tepat
+seperti flexbox CSS, dengan `item-padding` sebagai jarak minimum. Apabila anak
+melimpahi bekas, `space-between` menyusunnya di permulaan manakala
+`space-around` / `space-evenly` memusatkannya.
+
+```html
+<a-sxr-flex-container width="4" height="0.8" justify-content="space-between"
+                      align-items="center" opacity="1" position="0 1.6 -2">
+  <a-sxr-icon-button icon="home" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-label value="Tajuk" width="2" height="0.5"></a-sxr-label>
+  <a-sxr-icon-button icon="x-mark" width="0.6" height="0.6"></a-sxr-icon-button>
+</a-sxr-flex-container>
+```
+
+### Pembalutan {#wrapping}
+
+Tetapkan `flex-wrap="wrap"` untuk mengalirkan anak ke baris baharu (baris dalam
+bekas `row`, lajur dalam bekas `column`) apabila paksi utama penuh — sesuai
+untuk grid ikon dan senarai tag. Baris disusun dari atas (atau kiri),
+dipisahkan oleh `item-padding`; `justify-content` membahagikan setiap baris
+secara berasingan, dan `align-items` menjajarkan anak dalam barisnya.
+
+```html
+<a-sxr-flex-container width="3" height="2" flex-wrap="wrap" item-padding="0.1"
+                      justify-content="center" opacity="1" position="0 1.6 -2">
+  <a-sxr-icon-button icon="home" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-icon-button icon="magnifying-glass" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-icon-button icon="cog-6-tooth" width="0.6" height="0.6"></a-sxr-icon-button>
+</a-sxr-flex-container>
+```
+
+Anak dengan `visible="false"` **tidak mengambil ruang**, seperti CSS
+`display: none`. Memaparkan atau menyembunyikan anak menyusun semula
+adik-beradiknya.
 
 Anak **disusun semula secara automatik** selepas penyisipan, penyingkiran, perubahan saiz atau perubahan susun atur lain — `MutationObserver` bersama debounce mengendalikannya, jadi penambahan atau penyingkiran widget melalui atur cara mengekalkan panel yang betul.
 

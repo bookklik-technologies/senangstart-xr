@@ -2,6 +2,12 @@
 
 A canvas-rendered text label with wrapping, alignment and optional stroke.
 
+## Preview
+
+<DemoWidget title="Label configurations" src="/demo/preview.html?c=label" height="380" />
+
+Each tile is captioned with the attributes it sets.
+
 ### a-sxr-label Component
 #### Properties
 

@@ -14,7 +14,7 @@ const bundle = process.env.SXR_BUNDLE || 'senangstart-xr.min.js';
 assert(['senangstart-xr.js', 'senangstart-xr.min.js'].includes(bundle));
 const output = path.join(root, 'artifacts/browser');
 fs.mkdirSync(output, {recursive: true});
-const html = fs.readFileSync(path.join(__dirname, 'fixtures/aframe.html'), 'utf8').replace('__BUNDLE__', bundle);
+const html = fs.readFileSync(path.join(__dirname, 'fixtures/aframe.html'), 'utf8').replaceAll('__BUNDLE__', bundle);
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/') {
@@ -129,10 +129,104 @@ const server = http.createServer((req, res) => {
                 el.emit('click');
                 check(!el.components['sxr-' + id].data.checked, id + ' respects disabled state');
             }
+            // ---- library-level stability ----
+            check(typeof SXR.version === 'string' && SXR.version.length > 0, 'SXR.version is exposed');
+            // ---- radio groups span parents and work with primitives ----
+            const radioA = document.querySelector('#radioA');
+            const radioB = document.querySelector('#radioB');
+            const radioChanges = [];
+            radioA.addEventListener('change', e => radioChanges.push(e.detail.value));
+            radioB.addEventListener('change', e => radioChanges.push(e.detail.value));
+            radioA.emit('click');
+            await checkEventually(() => radioA.components['sxr-radio'].data.checked, 'radio A selects');
+            radioB.emit('click');
+            await checkEventually(() => radioB.components['sxr-radio'].data.checked && !radioA.components['sxr-radio'].data.checked,
+                'primitive radios in one group are exclusive across parents');
+            check(radioChanges.join(',') === 'A,B', 'radios emit change with their value');
+            // ---- slider drag through a real raycaster ----
+            const dragSlider = document.querySelector('#dragSlider');
+            const dragComponent = dragSlider.components['sxr-slider'];
+            const dragCursor = document.querySelector('#dragCursor');
+            const sliderEvents = [];
+            dragSlider.addEventListener('input', e => sliderEvents.push(['input', e.detail.value]));
+            dragSlider.addEventListener('change', e => sliderEvents.push(['change', e.detail.value]));
+            scene.object3D.updateMatrixWorld(true);
+            // track is 3 - 2 * 0.25 = 2.5 wide: value v sits at x = -1.25 + v * 0.25
+            const atValue = v => dragSlider.object3D.localToWorld(new AFRAME.THREE.Vector3(-1.25 + v * 0.25, 0, 0));
+            const aimCursor = point => { dragCursor.object3D.position.set(point.x, point.y, point.z + 1); };
+            const startPoint = atValue(2);
+            aimCursor(startPoint);
+            dragSlider.emit('mousedown', {cursorEl: dragCursor, intersection: {point: startPoint}});
+            check(dragComponent.getValue() === 2, 'mousedown jumps to the pressed value');
+            aimCursor(atValue(7.9));
+            await checkEventually(() => dragComponent.getValue() === 8, 'drag follows the cursor ray and snaps to step');
+            dragCursor.object3D.position.x += 10;
+            await checkEventually(() => dragComponent.getValue() === 10, 'drag past the track end clamps to max');
+            check(!sliderEvents.some(e => e[0] === 'change'), 'no change event mid-drag');
+            dragCursor.emit('mouseup');
+            const sliderChanges = sliderEvents.filter(e => e[0] === 'change');
+            check(sliderChanges.length === 1 && sliderChanges[0][1] === 10, 'release commits one change event');
+            check(sliderEvents.some(e => e[0] === 'input' && e[1] === 8), 'input events stream during drag');
+            check(dragSlider.getAttribute('aria-valuenow') === '10' && dragSlider.getAttribute('aria-valuemax') === '10', 'aria reflects the range value');
+            dragCursor.object3D.position.x -= 20;
+            await wait(100);
+            check(dragComponent.getValue() === 10, 'drag ends on release');
+            dragSlider.setAttribute('percent', 0);
+            await checkEventually(() => dragComponent.data.percent === 0 && dragComponent.getValue() === 0,
+                'programmatic percent applies after user interaction');
+            check(sliderEvents.filter(e => e[0] === 'change').length === 1, 'programmatic changes emit no change event');
+            // ---- disabled widgets ----
+            const disabledButton = document.querySelector('#disabledButton');
+            const buttonComponent = disabledButton.components['sxr-button'];
+            let buttonChanges = 0;
+            disabledButton.addEventListener('change', () => { buttonChanges += 1; });
+            const dimmedMaterials = () => {
+                let count = 0;
+                disabledButton.object3D.traverse(node => {
+                    if (node.material && node.material.userData && node.material.userData.sxrDimmed) count += 1;
+                });
+                return count;
+            };
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            disabledButton.emit('click');
+            check(buttonChanges === 0 && !buttonComponent.data.toggleState, 'disabled button ignores activation');
+            check(dimmedMaterials() > 0 && disabledButton.getAttribute('aria-disabled') === 'true', 'disabled button is dimmed and announced');
+            disabledButton.setAttribute('disabled', false);
+            await checkEventually(() => !buttonComponent.data.disabled, 'button re-enables');
+            check(dimmedMaterials() === 0, 're-enabled button restores its materials');
+            disabledButton.emit('click');
+            check(buttonChanges === 1 && buttonComponent.data.toggleState, 'toggle button emits change');
+            // ---- flex space-between and hidden children ----
+            const xOf = id => document.getElementById(id).object3D.position.x;
+            await checkEventually(() => Math.abs(xOf('sp1') + 1.5) < 0.001 && Math.abs(xOf('sp2')) < 0.001 && Math.abs(xOf('sp3') - 1.5) < 0.001,
+                'space-between distributes free space and skips hidden children');
+            document.getElementById('spHidden').setAttribute('visible', true);
+            await checkEventually(() => Math.abs(xOf('sp1') + 1.5) < 0.001 && Math.abs(xOf('spHidden') - 0.5) < 0.001 && Math.abs(xOf('sp3') - 1.5) < 0.001,
+                'showing a child relayouts the container');
+            // ---- flex wrap ----
+            const yOf = id => document.getElementById(id).object3D.position.y;
+            await checkEventually(() => Math.abs(yOf('w1') - yOf('w2')) < 0.001 && Math.abs(yOf('w3') - (yOf('w1') - 0.6)) < 0.001
+                && Math.abs(xOf('w3') - xOf('w1')) < 0.001, 'flex-wrap moves the overflowing child to a new line');
+            // ---- checkbox ----
+            const checkbox = document.querySelector('#checkbox');
+            const checkboxComponent = checkbox.components['sxr-checkbox'];
+            const checkboxChanges = [];
+            checkbox.addEventListener('change', e => checkboxChanges.push(e.detail.checked));
+            check(checkbox.getAttribute('aria-checked') === 'mixed' && checkbox.getAttribute('role') === 'checkbox', 'checkbox starts indeterminate');
+            checkbox.emit('click');
+            check(checkboxComponent.data.checked && !checkboxComponent.data.indeterminate && checkbox.getAttribute('aria-checked') === 'true',
+                'activating an indeterminate checkbox checks it');
+            check(checkboxComponent.markEntity && checkboxComponent.markEntity.getAttribute('visible') !== false, 'check mark is shown');
+            checkbox.dispatchEvent(new KeyboardEvent('keyup', {key: ' ', bubbles: true}));
+            check(!checkboxComponent.data.checked && checkboxChanges.join(',') === 'true,false', 'keyboard toggles and emits change');
+            checkbox.setAttribute('disabled', true);
+            await checkEventually(() => checkboxComponent.data.disabled, 'checkbox disables');
+            checkbox.emit('click');
+            check(!checkboxComponent.data.checked && checkboxChanges.length === 2, 'disabled checkbox ignores activation');
             // Check both ordinary-entity use and component-only removal.
             const counts = [];
             for (let round = 0; round < 12; round++) {
-                for (const name of ['sxr-slider', 'sxr-vertical-slider', 'sxr-button', 'sxr-input']) {
+                for (const name of ['sxr-slider', 'sxr-vertical-slider', 'sxr-button', 'sxr-input', 'sxr-checkbox']) {
                     const el = document.createElement('a-entity');
                     el.setAttribute(name, '');
                     scene.appendChild(el);

@@ -2,6 +2,12 @@
 
 Bar kemajuan linear. Tetapkan `percent` dari `0.0` hingga `1.0`.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi bar kemajuan" src="/demo/preview.html?c=progress-bar" height="360" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya.
+
 ### Komponen a-sxr-progress-bar {#a-sxr-progress-bar-component}
 #### Sifat {#properties}
 
@@ -24,7 +30,7 @@ Bar kemajuan linear. Tetapkan `percent` dari `0.0` hingga `1.0`.
 ```
 
 ::: tip Nama primitif
-Komponen ialah `sxr-progress-bar` tetapi primitif ialah `a-sxr-progressbar` (tiada tanda sempang antara progress dengan bar).
+Kedua-dua `<a-sxr-progress-bar>` dan `<a-sxr-progressbar>` asal boleh digunakan. Komponen asasnya ialah `sxr-progressbar`.
 :::
 
 ## Mengemas kini kemajuan {#updating-progress}

@@ -2,6 +2,8 @@ const senangStartIcons = require('./icons.js');
 
 window.SXR = {};
 
+window.SXR.version = require('../../package.json').version;
+
 // SenangStart XR brand colors.
 window.SXR.colors = {
     primary:         '#2563EB',
@@ -238,6 +240,9 @@ window.SXR.keyboard = {
     }
 };
 
+// Pure helpers shared with the test double (see src/scripts/utils.js).
+Object.assign(window.SXR, require('./utils.js'));
+
 // Watch the sxr-item component for live changes (width/height/depth/...).
 // Returns the handler so the owning component can detach it on remove().
 window.SXR.watchGuiItem = function (el, callback) {
@@ -250,14 +255,33 @@ window.SXR.watchGuiItem = function (el, callback) {
     return handler;
 };
 
-const TEXT_PIXEL_RATIO = 128;
+// Canvas pixels per world metre for text. Text is painted on a canvas that is
+// stretched over a width x height plane, so the canvas must keep exactly the
+// plane's proportions: one scale for both axes. (Rounding each axis up to a
+// power of two separately, as earlier versions did, gave different
+// horizontal and vertical densities and visibly stretched or squeezed
+// glyphs, by a different amount for every label size.)
+const TEXT_PIXEL_RATIO = 256;
+
+// Size a canvas for a width x height plane at `pixelRatio` px per metre,
+// preserving the aspect ratio. The shorter side gets at least `minShort` px
+// (small labels stay legible) and the longer side at most `maxLong` px (GPU
+// memory), scaling both axes together.
+window.SXR.computeCanvasSize = function (width, height, pixelRatio, minShort, maxLong) {
+    let scale = pixelRatio;
+    const shortest = Math.min(width, height);
+    if (shortest * scale < minShort) { scale = minShort / shortest; }
+    const longest = Math.max(width, height);
+    if (longest * scale > maxLong) { scale = maxLong / longest; }
+    return {
+        width: Math.max(1, Math.round(width * scale)),
+        height: Math.max(1, Math.round(height * scale))
+    };
+};
 
 window.SXR.computeTextCanvasSize = function (width, height, pixelRatio) {
-    const nextPow2 = function(n) { return Math.pow(2, Math.ceil(Math.log(Math.max(2, n)) / Math.log(2))); };
-    return {
-        canvasWidth: Math.min(2048, Math.max(128, nextPow2(width * pixelRatio))),
-        canvasHeight: Math.min(1024, Math.max(64, nextPow2(height * pixelRatio)))
-    };
+    const size = window.SXR.computeCanvasSize(width, height, pixelRatio, 64, 2048);
+    return {canvasWidth: size.width, canvasHeight: size.height};
 };
 
 // Build (or reuse) the persistent drawing state for a text entity: canvas,
@@ -481,10 +505,11 @@ window.SXR.createIconEntity = function(options = {}) {
     const width = state.width;
     const height = state.height;
     const onLoad = options.onLoad || null;
-    const nextPow2 = function(n) { return Math.pow(2, Math.ceil(Math.log(Math.max(2, n)) / Math.log(2))); };
+    // same density on both axes so non-square icon planes do not distort
+    const canvasSize = window.SXR.computeCanvasSize(width, height, state.pixelRatio, 128, 2048);
     const canvas = document.createElement('canvas');
-    canvas.width = Math.min(2048, Math.max(128, nextPow2(width * state.pixelRatio)));
-    canvas.height = Math.min(2048, Math.max(128, nextPow2(height * state.pixelRatio)));
+    canvas.width = canvasSize.width;
+    canvas.height = canvasSize.height;
 
     const ctx = canvas.getContext('2d');
     const texture = new AFRAME.THREE.CanvasTexture(canvas);

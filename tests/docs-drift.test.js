@@ -204,4 +204,36 @@ describe('docs ↔ schema consistency', () => {
 
     expect(problems).toEqual([]);
   });
+
+  test('every primitive attribute is documented in its property table', () => {
+    // The reverse direction: a new mapping must come with a docs row.
+    const sectionPattern = /^### (a-sxr-[a-z-]+) Component\r?\n([\s\S]*?)(?=\n#{1,3} |$(?![\s\S]))/gm;
+    const sections = {};
+    readDocPages().forEach(({ text }) => {
+      let match;
+      sectionPattern.lastIndex = 0;
+      while ((match = sectionPattern.exec(text)) !== null) { sections[match[1]] = match[2]; }
+    });
+
+    const problems = [];
+    Object.keys(sections).forEach((primitiveName) => {
+      const primitive = primitives[primitiveName];
+      if (!primitive) {
+        problems.push(`"${primitiveName}" is documented but never registered`);
+        return;
+      }
+      const rows = new Set(sections[primitiveName].split('\n')
+        .map((line) => line.split('|')[1])
+        .filter(Boolean)
+        .map((cell) => cell.trim()));
+      Object.keys(primitive.mappings || {}).forEach((attribute) => {
+        if (!rows.has(attribute)) {
+          problems.push(`${primitiveName}: attribute "${attribute}" has no row in the docs table`);
+        }
+      });
+    });
+
+    expect(Object.keys(sections).length).toBeGreaterThanOrEqual(14);
+    expect(problems).toEqual([]);
+  });
 });

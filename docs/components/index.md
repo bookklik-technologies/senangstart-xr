@@ -14,6 +14,7 @@ matching HTML primitives.
 | sxr-icon-label-button | a-sxr-icon-label-button  | Button with both icon and text labels                    |
 | sxr-radio             | a-sxr-radio              | Radio button                                             |
 | sxr-toggle            | a-sxr-toggle             | Toggle button                                            |
+| sxr-checkbox          | a-sxr-checkbox           | Checkbox with optional indeterminate state               |
 | sxr-slider            | a-sxr-slider             | Slider component                                         |
 | sxr-vertical-slider   | a-sxr-vertical-slider    | Vertical slider component                                |
 | sxr-input             | a-sxr-input              | Text input field                                         |
@@ -38,6 +39,7 @@ Two further components back the widgets but are useful on their own:
 - [Icon Button](/components/icon-button)
 - [Icon Label Button](/components/icon-label-button)
 - [Toggle](/components/toggle)
+- [Checkbox](/components/checkbox)
 - [Radio](/components/radio)
 
 ### Values & progress

@@ -79,3 +79,19 @@ AFRAME.registerPrimitive( 'a-sxr-progressbar', {
         'percent': 'sxr-progressbar.percent'
     }
 });
+
+// Hyphenated alias matching the component docs and the other a-sxr-* names.
+AFRAME.registerPrimitive('a-sxr-progress-bar', {
+    defaultComponents: {
+        'sxr-item': { type: 'progressbar' },
+        'sxr-progressbar': { }
+    },
+    mappings: {
+        'width': 'sxr-item.width',
+        'height': 'sxr-item.height',
+        'margin': 'sxr-item.margin',
+        'background-color': 'sxr-progressbar.backgroundColor',
+        'active-color': 'sxr-progressbar.activeColor',
+        'percent': 'sxr-progressbar.percent'
+    }
+});

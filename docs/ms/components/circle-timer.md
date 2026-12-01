@@ -4,6 +4,12 @@ Gelang kira detik dengan tanda 25/50/75/100 dan paparan baki saat.
 
 <DemoWidget title="Pemasa bulatan dengan penunjuk kemajuan" src="/demo/values.html" height="420" />
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi pemasa bulat" src="/demo/preview.html?c=circle-timer" height="340" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya.
+
 ### Komponen a-sxr-circle-timer {#a-sxr-circle-timer-component}
 #### Sifat {#properties}
 

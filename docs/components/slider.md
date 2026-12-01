@@ -5,6 +5,14 @@ to clicks at the exact hit point, arrow keys, and Home/End.
 
 <DemoWidget title="Sliders, input and progress meters" src="/demo/values.html" height="420" />
 
+## Preview
+
+<DemoWidget title="Slider configurations" src="/demo/preview.html?c=slider" height="400" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-slider Component
 #### Properties
 
@@ -22,6 +30,10 @@ to clicks at the exact hit point, arrow keys, and Home/End.
 | hover-color         | Handle color while hovering                               | #0EA5E9        |
 | keyboard-step       | Percent added/removed per arrow-key press when focused    | 0.05           |
 | key                 | Textual shortcut key that activates the widget (e.g. 'e') |                |
+| disabled            | Disables the widget: ignores input, dims it and sets aria-disabled | false |
+| min                 | Value at the start of the track (`getValue()` / event `value`) | 0 |
+| max                 | Value at the end of the track | 1 |
+| step                | Snap the value to multiples of this step (0 = continuous) | 0 |
 | key-code            | Legacy numeric shortcut key (e.g. 13 for Enter)           | -1             |
 | left-right-padding  | Padding applied to the track width                        | 0.25           |
 | margin              | Margin around item                                        | 0 0 0 0        |
@@ -42,6 +54,33 @@ to clicks at the exact hit point, arrow keys, and Home/End.
 >
 </a-sxr-slider>
 ```
+
+## Ranges, steps and dragging
+
+`percent` (0–1) is the position along the track. Set `min`, `max` and `step` to
+work in your own units instead; `step` snaps every pointer, drag and keyboard
+change, and arrow keys then move exactly one step.
+
+```html
+<a-sxr-slider id="volume" min="0" max="100" step="5" percent="0.5"
+              width="2.5" height="0.5"></a-sxr-slider>
+```
+
+```js
+const volume = document.querySelector('#volume')
+volume.addEventListener('input', (e) => preview(e.detail.value))   // live, mid-drag
+volume.addEventListener('change', (e) => save(e.detail.value))     // committed
+
+volume.components['sxr-slider'].getValue()   // 50
+volume.components['sxr-slider'].setValue(75) // moves silently (no events)
+```
+
+Press on the track and **drag**: the value follows the cursor or controller ray
+every frame, keeps tracking past the ends of the track (clamped), and commits a
+single `change` on release. Dragging works with the mouse cursor,
+`laser-controls` and gaze cursors alike.
+
+`aria-valuemin`, `aria-valuemax` and `aria-valuenow` report the range value.
 
 ## Callback signature
 

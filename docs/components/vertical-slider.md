@@ -3,6 +3,14 @@
 A vertical slider with a hover indicator bubble showing the value under the
 pointer, and an output label that can format the value through a function.
 
+## Preview
+
+<DemoWidget title="Vertical slider configurations" src="/demo/preview.html?c=vertical-slider" height="440" />
+
+Each tile is captioned with the attributes it sets. Click, drag, or <kbd>Tab</kbd>
+to a widget and use the keyboard — the bar under the scene shows the events it
+emits.
+
 ### a-sxr-vertical-slider Component
 #### Properties
 
@@ -23,6 +31,10 @@ pointer, and an output label that can format the value through a function.
 | hover-width         | Width of label indicating where user is hovering          | 0.7            |
 | keyboard-step       | Percent added/removed per arrow-key press when focused    | 0.05           |
 | key                 | Textual shortcut key that activates the widget (e.g. 'e') |                |
+| disabled            | Disables the widget: ignores input, dims it and sets aria-disabled | false |
+| min                 | Value at the start of the track (`getValue()` / event `value`) | 0 |
+| max                 | Value at the end of the track | 1 |
+| step                | Snap the value to multiples of this step (0 = continuous) | 0 |
 | key-code            | Legacy numeric shortcut key (e.g. 13 for Enter)           | -1             |
 | margin              | Margin around item                                        | '0 0 0 0'      |
 | onclick             | Javascript function to execute on click                   |                |
@@ -49,6 +61,33 @@ pointer, and an output label that can format the value through a function.
 </a-sxr-vertical-slider>
 ```
 
+## Ranges, steps and dragging
+
+`percent` (0–1) is the position along the track. Set `min`, `max` and `step` to
+work in your own units instead; `step` snaps every pointer, drag and keyboard
+change, and arrow keys then move exactly one step.
+
+```html
+<a-sxr-vertical-slider id="volume" min="0" max="100" step="5" percent="0.5"
+                       width="0.5" height="2.5"></a-sxr-vertical-slider>
+```
+
+```js
+const volume = document.querySelector('#volume')
+volume.addEventListener('input', (e) => preview(e.detail.value))   // live, mid-drag
+volume.addEventListener('change', (e) => save(e.detail.value))     // committed
+
+volume.components['sxr-vertical-slider'].getValue()   // 50
+volume.components['sxr-vertical-slider'].setValue(75) // moves silently (no events)
+```
+
+Press on the track and **drag**: the value follows the cursor or controller ray
+every frame, keeps tracking past the ends of the track (clamped), and commits a
+single `change` on release. Dragging works with the mouse cursor,
+`laser-controls` and gaze cursors alike.
+
+`aria-valuemin`, `aria-valuemax` and `aria-valuenow` report the range value.
+
 ## Callback signature
 
 The `onclick` callback receives **`(percent)`** — for both pointer and keyboard
@@ -62,8 +101,9 @@ function slideActionFunction(percent) {
 
 ## Output label
 
-`output-function` names a **global function** that converts the raw percent
-into the displayed text:
+By default the label shows the current value in the slider's `min`–`max`
+range (rounded to two decimals). `output-function` names a **global function**
+that converts the raw percent into the displayed text instead:
 
 ```js
 function toDegrees(percent) {

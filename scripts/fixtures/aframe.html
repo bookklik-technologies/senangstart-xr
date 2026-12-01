@@ -5,6 +5,8 @@
   <title>SenangStart XR integration fixture</title>
   <script src="/aframe.js"></script>
   <script src="/dist/__BUNDLE__"></script>
+  <!-- loaded twice on purpose: the duplicate must be skipped without errors -->
+  <script src="/dist/__BUNDLE__"></script>
   <script>window.recordVertical = function (percent) { window.verticalValue = percent; };</script>
 </head>
 <body>
@@ -19,6 +21,25 @@
     <a-sxr-input id="input" value="Edit me" width="2" height="0.5" native-editing="true" position="0 1 -1"></a-sxr-input>
     <a-sxr-toggle id="toggle" active="false" value="Disabled" position="-3 1 -1"></a-sxr-toggle>
     <a-sxr-radio id="radio" active="false" value="Disabled" position="-3 0 -1"></a-sxr-radio>
+    <a-sxr-radio id="radioA" group="choice" value="A" position="-3 -1 -1"></a-sxr-radio>
+    <a-entity position="0 0 0">
+      <a-sxr-radio id="radioB" group="choice" value="B" position="-3 -1.6 -1"></a-sxr-radio>
+    </a-entity>
+    <a-sxr-slider id="dragSlider" width="3" height="0.5" min="0" max="10" step="1" percent="0" position="0 -1 -1"></a-sxr-slider>
+    <a-entity id="dragCursor" raycaster="objects: #dragSlider; far: 10" position="0 -1 0"></a-entity>
+    <a-sxr-button id="disabledButton" disabled="true" toggle="true" value="Off" width="1" height="0.5" position="3 -1 -1"></a-sxr-button>
+    <a-sxr-flex-container id="spaced" width="4" height="1" justify-content="space-between" position="0 3.5 -1">
+      <a-sxr-label id="sp1" width="1" height="0.5" value="1"></a-sxr-label>
+      <a-sxr-label id="sp2" width="1" height="0.5" value="2"></a-sxr-label>
+      <a-sxr-label id="spHidden" width="1" height="0.5" value="hidden" visible="false"></a-sxr-label>
+      <a-sxr-label id="sp3" width="1" height="0.5" value="3"></a-sxr-label>
+    </a-sxr-flex-container>
+    <a-sxr-flex-container id="wrapped" width="2.5" height="1.2" flex-wrap="wrap" item-padding="0.1" position="0 5 -1">
+      <a-sxr-label id="w1" width="1" height="0.5" value="1"></a-sxr-label>
+      <a-sxr-label id="w2" width="1" height="0.5" value="2"></a-sxr-label>
+      <a-sxr-label id="w3" width="1" height="0.5" value="3"></a-sxr-label>
+    </a-sxr-flex-container>
+    <a-sxr-checkbox id="checkbox" value="Agree" width="2" height="0.5" indeterminate="true" position="-3 -2.3 -1"></a-sxr-checkbox>
   </a-scene>
 </body>
 </html>

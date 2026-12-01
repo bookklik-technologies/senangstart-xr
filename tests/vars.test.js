@@ -86,10 +86,10 @@ describe('vars.js utility functions', () => {
         fontSize: 0.2,
       });
 
-      // default pixel ratio is 128: a 1-unit-tall box maps to a 128px canvas,
-      // so a 0.2-unit font renders at ~26px and must not be downscaled
-      expect(textCanvas.height).toBe(128);
-      expect(parseInt(textCanvas.getContext('2d').font.match(/(\d+)px/)[1], 10)).toBe(26);
+      // default density is 256 px/m: a 1-unit-tall box maps to a 256px canvas,
+      // so a 0.2-unit font renders at ~51px and must not be downscaled
+      expect(textCanvas.height).toBe(256);
+      expect(parseInt(textCanvas.getContext('2d').font.match(/(\d+)px/)[1], 10)).toBe(51);
 
       createElementSpy.mockRestore();
       delete global.THREE;

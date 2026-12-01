@@ -2,6 +2,14 @@
 
 Butang yang menggabungkan ikon dengan label teks.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi butang ikon berlabel" src="/demo/preview.html?c=icon-label-button" height="400" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya. Klik, seret, atau
+<kbd>Tab</kbd> ke widget dan gunakan papan kekunci — bar di bawah adegan
+memaparkan peristiwa yang dikeluarkan.
+
 ### Komponen a-sxr-icon-label-button {#a-sxr-icon-label-button-component}
 #### Sifat {#properties}
 
@@ -14,6 +22,9 @@ Butang yang menggabungkan ikon dengan label teks.
 | icon-font-size   | Saiz ikon butang | 0.35          |
 | icon-occlusion   | Benarkan geometri adegan melindungi ikon (ujian kedalaman pilihan) | false        |
 | key              | Kekunci pintasan teks yang mengaktifkan widget (cth. 'e') |            |
+| disabled         | Melumpuhkan widget: mengabaikan input, memalapkannya dan menetapkan aria-disabled | false |
+| onclick          | Nama fungsi global yang dipanggil semasa pengaktifan |  |
+| onhover          | Nama fungsi global yang dipanggil semasa hover |  |
 | key-code         | Kekunci pintasan angka lama (cth. 32 untuk Space) | -1            |
 | font-color       | Warna teks label butang | #F1F5F9       |
 | value            | Teks label butang | ''            |

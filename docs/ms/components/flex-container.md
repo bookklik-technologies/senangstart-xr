@@ -6,13 +6,22 @@ Bekas susun atur menyusun widget anak di dalam panel 3D.
 Nilai lalai `opacity` ialah `0.0` — bekas tidak kelihatan sehingga anda menetapkannya.
 :::
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi bekas flex" src="/demo/preview.html?c=flex-container" height="420" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya. Klik, seret, atau
+<kbd>Tab</kbd> ke widget dan gunakan papan kekunci — bar di bawah adegan
+memaparkan peristiwa yang dikeluarkan.
+
 ### Komponen a-sxr-flex-container {#a-sxr-flex-container-component}
 #### Sifat {#properties}
 
 | Sifat | Penerangan | Nilai Lalai |
 | --------         | ----------------------------------------------------   | ------------- |
 | flex-direction   | sifat yang menentukan kedudukan item flex dalam bekas flex, paksi utama dan arah: 'row', 'column' | 'row'         |
-| justify-content  | sifat yang menentukan pembahagian ruang antara dan di sekeliling item kandungan sepanjang paksi utama bekas: 'flexStart','center','flexEnd' | 'flexStart'   |
+| flex-wrap        | 'nowrap' mengekalkan semua anak pada satu baris; 'wrap' mengalirkan anak ke baris baharu apabila paksi utama penuh | nowrap |
+| justify-content  | sifat yang menentukan pembahagian ruang antara dan di sekeliling item kandungan sepanjang paksi utama bekas: 'flexStart','center','flexEnd', 'spaceBetween', 'spaceAround', 'spaceEvenly' | 'flexStart'   |
 | align-items      | sifat yang menentukan pembahagian ruang antara dan di sekeliling item flex sepanjang paksi silang bekas. Seperti justify-content tetapi dalam arah berserenjang. | 'flexStart'   |
 | item-padding     | Jarak antara anak (susun atur anak dikemas kini secara automatik selepas penyisipan, penyingkiran, perubahan saiz atau susun atur) | 0.0           |
 | opacity          | Ketelusan bekas flex | 0.0           |
@@ -26,6 +35,9 @@ Nilai lalai `opacity` ialah `0.0` — bekas tidak kelihatan sehingga anda meneta
 | hover-color      | Warna hover lalai yang diwarisi widget anak (styles.hoverColor) | #0EA5E9       |
 | active-color     | Warna aktif lalai yang diwarisi widget anak (styles.activeColor) | #2563EB       |
 | handle-color     | Warna pemegang lalai yang diwarisi widget anak (styles.handleColor) | #F1F5F9       |
+| width            | Lebar bekas | 1 |
+| height           | Tinggi bekas | 1 |
+| margin           | Margin di sekeliling bekas apabila bersarang dalam bekas lain | 0 0 0 0 |
 
 ```html
 <a-sxr-flex-container

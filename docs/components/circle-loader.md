@@ -2,6 +2,12 @@
 
 A circular ring meter that displays a percentage in the center.
 
+## Preview
+
+<DemoWidget title="Circle loader configurations" src="/demo/preview.html?c=circle-loader" height="400" />
+
+Each tile is captioned with the attributes it sets.
+
 ### a-sxr-circle-loader Component
 #### Properties
 

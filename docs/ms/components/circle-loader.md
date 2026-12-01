@@ -2,6 +2,12 @@
 
 Penunjuk berbentuk gelang yang memaparkan peratus di tengahnya.
 
+## Pratonton {#preview}
+
+<DemoWidget title="Konfigurasi pemuat bulat" src="/demo/preview.html?c=circle-loader" height="400" />
+
+Setiap jubin dilabel dengan atribut yang ditetapkannya.
+
 ### Komponen a-sxr-circle-loader {#a-sxr-circle-loader-component}
 #### Sifat {#properties}
 

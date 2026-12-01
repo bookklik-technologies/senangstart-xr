@@ -13,6 +13,7 @@ Berkas `dist/senangstart-xr.js` mentakrifkan komponen berikut dan primitif HTML 
 | sxr-icon-label-button | a-sxr-icon-label-button  | Butang dengan label ikon dan teks |
 | sxr-radio             | a-sxr-radio              | Butang radio |
 | sxr-toggle            | a-sxr-toggle             | Butang suis |
+| sxr-checkbox          | a-sxr-checkbox           | Kotak semak dengan keadaan bercampur pilihan |
 | sxr-slider            | a-sxr-slider             | Komponen peluncur |
 | sxr-vertical-slider   | a-sxr-vertical-slider    | Komponen peluncur menegak |
 | sxr-input             | a-sxr-input              | Medan input teks |
@@ -35,6 +36,7 @@ Dua komponen tambahan menyokong widget tetapi juga berguna secara berasingan: [`
 - [Butang Ikon](/ms/components/icon-button)
 - [Butang Ikon dan Label](/ms/components/icon-label-button)
 - [Suis](/ms/components/toggle)
+- [Kotak Semak](/ms/components/checkbox)
 - [Butang Radio](/ms/components/radio)
 
 ### Nilai & kemajuan {#values-progress}

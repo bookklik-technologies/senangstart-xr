@@ -12,6 +12,14 @@ implementation details, not a stable API — read them only when the documented
 functions below are insufficient.
 :::
 
+## Library
+
+### `SXR.version`
+
+The loaded library version, e.g. `'2.2.0'`. If the bundle is included twice
+(say, a CDN tag plus a bundler import), the second copy is skipped with a
+console warning instead of breaking A-Frame component registration.
+
 ## Colors
 
 ### `SXR.colors`
@@ -210,6 +218,35 @@ shortcuts safe while the user is typing.
 SXR.keyboard.isEditableTarget(document.activeElement)  // gate your own shortcuts
 ```
 
+## Widget state helpers
+
+### `SXR.isDisabled(component)`
+
+`true` when a component's data has `disabled: true` or the legacy
+`active: false`.
+
+### `SXR.applyDisabledVisuals(el, disabled)`
+
+Dims every mesh material under `el` (remembering the original opacity and
+transparency) and sets `aria-disabled`; `false` restores the materials exactly.
+`SXR.syncDisabledVisuals(component)` applies the component's current state and
+re-applies it over the next frames while child meshes finish loading.
+
+### `SXR.resolveRangeValue(percent, min, max, step)`
+
+Maps a 0–1 position to `{ percent, value }` within `[min, max]`, snapping to
+`step` when it is greater than zero.
+
+### `SXR.getCursorPlanePoint(cursorEl, el, target?)`
+
+Where the cursor's ray crosses the plane of `el`, in world space — the basis of
+slider dragging. Falls back to the raycaster's own intersection.
+
+### `SXR.findComponentElements(root, name)`
+
+Every element under `root` with the named component initialized. Use it instead
+of `[component-name]` selectors, which miss primitives.
+
 ## Identity and disposal
 
 ### `SXR.getUniqueId(prefix)`
@@ -255,3 +292,12 @@ textures leak.
 | `redrawTextEntity` | function | Repaint a text entity in place |
 | `createIconEntity` | function | Build an icon entity |
 | `redrawIconEntity` | function | Repaint an icon entity in place |
+| `version` | string | Loaded library version |
+| `clamp01` | function | Clamp a number to 0–1 |
+| `isDisabled` | function | Whether a widget component is disabled |
+| `applyDisabledVisuals` | function | Dim or restore an element's materials |
+| `syncDisabledVisuals` | function | Apply a component's disabled state, retrying while children load |
+| `cancelDisabledVisuals` | function | Cancel a pending disabled re-application |
+| `resolveRangeValue` | function | Map a percent to a stepped range value |
+| `getCursorPlanePoint` | function | Cursor ray ∩ element plane (drag support) |
+| `findComponentElements` | function | Elements with a component initialized |

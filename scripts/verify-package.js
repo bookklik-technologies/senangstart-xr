@@ -8,6 +8,8 @@ const path = require('path');
 const assert = require('assert/strict');
 
 const root = path.resolve(__dirname, '..');
+// Consumer A-Frame version: any release inside the peer range (CI runs a matrix).
+const aframeVersion = process.env.SXR_AFRAME || '1.8.0';
 const temporaryRoot = fs.realpathSync(os.tmpdir());
 const fixture = fs.mkdtempSync(path.join(temporaryRoot, 'senangstart-xr-consumer-'));
 const npmCli = process.env.npm_execpath || require.resolve('npm/bin/npm-cli.js');
@@ -26,7 +28,7 @@ try {
     fs.writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({name: 'sxr-consumer-fixture', version: '1.0.0', private: true}));
     // Install the supported peer. Network, resolution and install failures
     // propagate as nonzero; there is deliberately no successful skip path.
-    npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'aframe@1.8.0'], fixture);
+    npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'aframe@' + aframeVersion], fixture);
     const packageDir = path.join(fixture, 'node_modules', ...info.name.split('/'));
     const installed = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8'));
     for (const target of [installed.main, installed.exports['.'], 'dist/Outfit-Regular.ttf']) {
@@ -35,7 +37,7 @@ try {
         assert(fs.statSync(file).size > 0, `installed file missing or empty: ${target}`);
     }
     assert(fs.readFileSync(path.join(packageDir, 'dist/Outfit-Regular.ttf')).equals(fs.readFileSync(path.join(root, 'Outfit-Regular.ttf'))));
-    console.log('PASS: packaged font and entry points; consumer install with A-Frame 1.8.0');
+    console.log(`PASS: packaged font and entry points; consumer install with A-Frame ${aframeVersion}`);
     console.log('Browser registration and rendering are checked separately by check:browser in CI.');
 } finally {
     const resolved = fs.realpathSync(fixture);

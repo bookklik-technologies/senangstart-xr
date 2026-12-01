@@ -29,9 +29,47 @@ invisible. Set `opacity` to a value between `0` and `1` to see the panel.
 | Property | Purpose |
 | --- | --- |
 | `flex-direction` | Main axis: `row` or `column` |
-| `justify-content` | Distribution along the main axis: `flexStart`, `center`, `flexEnd` |
+| `flex-wrap` | `nowrap` (default) or `wrap` onto new lines |
+| `justify-content` | Distribution along the main axis: `flexStart`, `center`, `flexEnd`, `spaceBetween`, `spaceAround`, `spaceEvenly` |
 | `align-items` | Distribution along the cross axis (perpendicular to `justify-content`) |
 | `item-padding` | Spacing between children |
+
+Values accept both camelCase (`spaceBetween`) and CSS kebab-case
+(`space-between`). The `space-*` modes share the free space between children
+exactly as in CSS flexbox, with `item-padding` acting as the minimum gap. When
+the children overflow the container, `space-between` packs them at the start
+and `space-around` / `space-evenly` center them.
+
+```html
+<a-sxr-flex-container width="4" height="0.8" justify-content="space-between"
+                      align-items="center" opacity="1" position="0 1.6 -2">
+  <a-sxr-icon-button icon="home" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-label value="Title" width="2" height="0.5"></a-sxr-label>
+  <a-sxr-icon-button icon="x-mark" width="0.6" height="0.6"></a-sxr-icon-button>
+</a-sxr-flex-container>
+```
+
+### Wrapping {#wrapping}
+
+Set `flex-wrap="wrap"` to flow children onto new lines (rows in a `row`
+container, columns in a `column` container) once the main axis is full — handy
+for icon grids and tag lists. Lines stack from the top (or left), separated by
+`item-padding`; `justify-content` distributes each line on its own, and
+`align-items` aligns children within their line.
+
+```html
+<a-sxr-flex-container width="3" height="2" flex-wrap="wrap" item-padding="0.1"
+                      justify-content="center" opacity="1" position="0 1.6 -2">
+  <a-sxr-icon-button icon="home" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-icon-button icon="magnifying-glass" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-icon-button icon="cog-6-tooth" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-icon-button icon="plus" width="0.6" height="0.6"></a-sxr-icon-button>
+  <a-sxr-icon-button icon="check" width="0.6" height="0.6"></a-sxr-icon-button>
+</a-sxr-flex-container>
+```
+
+Children with `visible="false"` take **no space**, like CSS `display: none`.
+Showing or hiding a child relayouts its siblings.
 
 Children **relayout automatically** after insertion, removal, resize or any
 other layout change — a `MutationObserver` plus a debounce handles it, so

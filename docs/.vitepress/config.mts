@@ -12,7 +12,7 @@ const sections: Record<string, [string, [string, string][]][]> = {
   "/components/": [
     ["Overview",[["All Components","/components/"]]],
     ["Basics",[["Flex Container","/components/flex-container"],["Label","/components/label"],["Cursor","/components/cursor"]]],
-    ["Buttons & Toggles",[["Button","/components/button"],["Icon Button","/components/icon-button"],["Icon Label Button","/components/icon-label-button"],["Toggle","/components/toggle"],["Radio","/components/radio"]]],
+    ["Buttons & Toggles",[["Button","/components/button"],["Icon Button","/components/icon-button"],["Icon Label Button","/components/icon-label-button"],["Toggle","/components/toggle"],["Checkbox","/components/checkbox"],["Radio","/components/radio"]]],
     ["Values & Progress",[["Slider","/components/slider"],["Vertical Slider","/components/vertical-slider"],["Input","/components/input"],["Progress Bar","/components/progress-bar"],["Circle Loader","/components/circle-loader"],["Circle Timer","/components/circle-timer"]]],
     ["Building Blocks",[["Item & Interactable","/components/item"],["Rounded Panel","/components/rounded"]]]
   ],
@@ -57,6 +57,7 @@ const msLabels: Record<string, string> = {
   "Icon Button": "Butang Ikon",
   "Icon Label Button": "Butang Ikon dan Label",
   "Toggle": "Suis",
+  "Checkbox": "Kotak Semak",
   "Radio": "Butang Radio",
   "Values & Progress": "Nilai & Kemajuan",
   "Slider": "Peluncur",

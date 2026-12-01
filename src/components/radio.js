@@ -7,6 +7,7 @@ AFRAME.registerComponent('sxr-radio', {
         value: {type: 'string', default: ''},
         group: {type: 'string', default: ''},
         active: {type: 'boolean', default: true },
+        disabled: {type: 'boolean', default: false},
         toggle: {type: 'boolean', default: false},
         toggleState: {type: 'boolean', default: false},
         checked: {type: 'boolean', default: false },
@@ -35,7 +36,7 @@ AFRAME.registerComponent('sxr-radio', {
 
         this.setText(data.value);
 
-        this.updateToggle(data.active);
+        SXR.syncDisabledVisuals(this);
 
         if (data.checked) {
             // initial checked state: set the resting color without animations
@@ -43,13 +44,13 @@ AFRAME.registerComponent('sxr-radio', {
         }
 
         this._onMouseEnter = function() {
-            if (!data.active) { return; }
+            if (SXR.isDisabled(component)) { return; }
             component.radioBorder.removeAttribute('animation__leave');
             component.radioBorder.setAttribute('animation__enter', `property: material.color; from: ${data.borderColor}; to:${data.hoverColor}; dur:200;`);
         };
         el.addEventListener('mouseenter', this._onMouseEnter);
         this._onMouseLeave = function() {
-            if (!data.active) { return; }
+            if (SXR.isDisabled(component)) { return; }
             component.radioBorder.removeAttribute('animation__enter');
             component.radioBorder.setAttribute('animation__leave', `property: material.color; from: ${data.hoverColor}; to:${data.borderColor}; dur:200; easing: easeOutQuad;`);
         };
@@ -66,13 +67,14 @@ AFRAME.registerComponent('sxr-radio', {
         el.addEventListener('uncheck', this._onUncheck);
 
         this._onActivate = function (evt) {
-            if (!data.active) { return; }
+            if (SXR.isDisabled(component)) { return; }
             // a radio stays selected once checked; repeated clicks are a no-op
             if (data.checked) { return; }
             if (data.group) {
                 component._uncheckGroupSiblings();
             }
             el.setAttribute('sxr-radio', 'checked', 'true');
+            el.emit('change', {checked: true, value: data.value, group: data.group});
 
             const clickActionFunction = SXR.getActionFunction(guiInteractable && guiInteractable.clickAction);
             if (clickActionFunction) clickActionFunction(evt);
@@ -114,7 +116,7 @@ AFRAME.registerComponent('sxr-radio', {
         el.setAttribute('tabindex', '0');
         el.setAttribute('aria-label', data.value);
         el.setAttribute('aria-checked', String(data.checked));
-        el.setAttribute('aria-disabled', String(!data.active));
+        el.setAttribute('aria-disabled', String(SXR.isDisabled(this)));
 
     },
     _buildGeometry: function () {
@@ -155,10 +157,16 @@ AFRAME.registerComponent('sxr-radio', {
         this.radioCenter = radioCenter;
         this.radioBox = radioBox;
     },
+    // radios sharing a `group` name are linked across the whole scene,
+    // like HTML radios sharing a `name` within a form
+    _groupScope: function () {
+        const el = this.el;
+        return el.sceneEl || (el.closest && el.closest('a-scene')) || el.parentElement || null;
+    },
     _uncheckGroupSiblings: function () {
         const el = this.el;
         const data = this.data;
-        const siblings = el.parentElement ? el.parentElement.querySelectorAll('[sxr-radio]') : [];
+        const siblings = SXR.findComponentElements(this._groupScope(), 'sxr-radio');
         siblings.forEach(function(sibling) {
             if (sibling !== el) {
                 const radioComp = sibling.components && sibling.components['sxr-radio'];
@@ -173,10 +181,12 @@ AFRAME.registerComponent('sxr-radio', {
     _focusGroupNeighbor: function (direction) {
         const el = this.el;
         const data = this.data;
-        const siblings = el.parentElement ? Array.prototype.slice.call(el.parentElement.querySelectorAll('[sxr-radio]')) : [el];
+        const scope = data.group ? this._groupScope() : el.parentElement;
+        const siblings = scope ? SXR.findComponentElements(scope, 'sxr-radio') : [el];
         const group = siblings.filter(function (sibling) {
             const radioComp = sibling.components && sibling.components['sxr-radio'];
-            return radioComp && radioComp.data.group === data.group && radioComp.data.active;
+            return radioComp && radioComp.data.group === data.group &&
+                (sibling === el || !SXR.isDisabled(radioComp));
         });
         if (!group.length) { return; }
         const index = group.indexOf(el);
@@ -208,6 +218,7 @@ AFRAME.registerComponent('sxr-radio', {
             this.radioCenter.setAttribute('material', 'color', this.data.activeColor);
         }
         this.setText(this.data.value);
+        SXR.syncDisabledVisuals(this);
     },
     update: function (oldData) {
         const data = this.data;
@@ -232,7 +243,7 @@ AFRAME.registerComponent('sxr-radio', {
                 this.applyUncheckedVisuals();
             }
         }
-        this.updateToggle(data.active)
+        SXR.syncDisabledVisuals(this)
 
         if (hasOldData && data.checked !== oldData.checked) {
             el.setAttribute('aria-checked', String(data.checked));
@@ -246,6 +257,7 @@ AFRAME.registerComponent('sxr-radio', {
     },
 
     remove: function () {
+        SXR.cancelDisabledVisuals(this);
         const el = this.el;
         el.removeEventListener('mouseenter', this._onMouseEnter);
         el.removeEventListener('mouseleave', this._onMouseLeave);
@@ -330,6 +342,7 @@ AFRAME.registerPrimitive( 'a-sxr-radio', {
         'on': 'sxr-radio.on',
         'value': 'sxr-radio.value',
         'active': 'sxr-radio.active',
+        'disabled': 'sxr-radio.disabled',
         'checked': 'sxr-radio.checked',
         'group': 'sxr-radio.group',
         'font-color': 'sxr-radio.fontColor',

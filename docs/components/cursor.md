@@ -3,6 +3,12 @@
 The pointer used to interact with GUI elements. Four designs are available, and
 it supports gaze (fuse) interaction for mobile and headset use.
 
+## Preview
+
+<DemoWidget title="Cursor configurations" src="/demo/preview.html?c=cursor" height="380" />
+
+Each tile is captioned with the attributes it sets.
+
 ### a-sxr-cursor Component
 #### Properties
 
@@ -13,6 +19,8 @@ it supports gaze (fuse) interaction for mobile and headset use.
 | active-color| Cursor selection/active color                             | #2563EB       |
 | distance    | distance of the pointer from the camera                   | -1            |
 | design      | choose a design: 'dot', 'ring', 'cross' or 'reticle'      | 'dot'         |
+| fuse             | Activate by gazing at a widget (A-Frame cursor fuse; defaults to true on mobile) | false |
+| fuse-timeout     | Gaze duration in milliseconds before a fuse click | 1500 |
 
 The `a-sxr-cursor` primitive includes a pre-scoped raycaster by default
 (`objects: [sxr-interactable]`, `interval: 100`), so cursor raycasts only test
